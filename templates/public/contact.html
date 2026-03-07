@@ -1,0 +1,729 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}Contact Us - Pure Vessels Outreach{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    /* ===== GLOBAL MOTION ===== */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(1deg); }
+    }
+    @keyframes floatReverse {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(15px) rotate(-1deg); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    
+    /* ===== SECTION 1: CINEMATIC HERO ===== */
+    .contact-hero {
+        background: linear-gradient(165deg, #fff7ed 0%, #ffffff 40%, #fff7ed 100%);
+        position: relative;
+        overflow: hidden;
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.2;
+    }
+    .hero-orb-1 {
+        width: 400px;
+        height: 400px;
+        background: #f97316;
+        top: -100px;
+        left: -100px;
+        animation: float 8s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+        width: 500px;
+        height: 500px;
+        background: #fb923c;
+        bottom: -150px;
+        right: -150px;
+        animation: floatReverse 10s ease-in-out infinite;
+    }
+    .hero-orb-3 {
+        width: 300px;
+        height: 300px;
+        background: #fbbf24;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: pulseGlow 6s ease-in-out infinite;
+    }
+    .hero-title-word {
+        display: inline-block;
+        opacity: 0;
+        animation: slideInLeft 0.6s ease-out forwards;
+    }
+    .hero-title-word:nth-child(1) { animation-delay: 0.2s; }
+    .hero-title-word:nth-child(2) { animation-delay: 0.4s; }
+    .hero-title-word:nth-child(3) { animation-delay: 0.6s; }
+    
+    /* ===== SECTION 2: CONTACT FORM - 3D Floating Card ===== */
+    .form-section {
+        background: #ffffff;
+        position: relative;
+    }
+    .form-card {
+        background: white;
+        border-radius: 3rem;
+        padding: 3rem;
+        box-shadow: 0 40px 60px -20px rgba(249,115,22,0.3);
+        border: 1px solid rgba(249,115,22,0.1);
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+    }
+    .form-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 50px 70px -20px #f97316;
+        border-color: #f97316;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+    .form-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.5px;
+    }
+    .form-control {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid rgba(249,115,22,0.1);
+        border-radius: 9999px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #f97316;
+        box-shadow: 0 0 0 4px rgba(249,115,22,0.1);
+        transform: scale(1.02);
+    }
+    textarea.form-control {
+        border-radius: 2rem;
+        resize: vertical;
+        min-height: 150px;
+    }
+    .submit-btn {
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        padding: 1rem 3rem;
+        border-radius: 9999px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 20px 30px -10px rgba(249,115,22,0.3);
+    }
+    .submit-btn:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: 0 30px 40px -10px #f97316;
+    }
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+    .success-message {
+        background: #10b981;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 9999px;
+        margin-bottom: 2rem;
+        animation: slideInLeft 0.5s ease-out;
+        display: none;
+    }
+    .error-message {
+        background: #ef4444;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 9999px;
+        margin-bottom: 2rem;
+        animation: slideInLeft 0.5s ease-out;
+        display: none;
+    }
+    
+    /* ===== SECTION 3: CONTACT INFO - Glass Cards ===== */
+    .info-section {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .info-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.15;
+    }
+    .info-orb-1 {
+        width: 300px;
+        height: 300px;
+        background: #f97316;
+        top: -150px;
+        right: -150px;
+        animation: float 10s ease-in-out infinite;
+    }
+    .info-orb-2 {
+        width: 400px;
+        height: 400px;
+        background: #fb923c;
+        bottom: -200px;
+        left: -200px;
+        animation: floatReverse 12s ease-in-out infinite;
+    }
+    .info-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249,115,22,0.2);
+        border-radius: 2rem;
+        padding: 2rem;
+        transition: all 0.4s ease;
+        height: 100%;
+        position: relative;
+        z-index: 2;
+    }
+    .info-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        background: white;
+        border-color: #f97316;
+        box-shadow: 0 30px 40px -15px #f97316;
+    }
+    .info-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .info-card:hover .info-icon {
+        transform: scale(1.1) rotate(10deg);
+    }
+    .info-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+    }
+    .info-text {
+        color: #6b7280;
+        line-height: 1.8;
+        margin-bottom: 0.5rem;
+    }
+    .info-link {
+        color: #f97316;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .info-link:hover {
+        color: #ea580c;
+        gap: 1rem;
+    }
+    
+    /* ===== SECTION 4: MAP ===== */
+    .map-section {
+        background: #ffffff;
+        position: relative;
+        overflow: hidden;
+    }
+    .map-container {
+        border-radius: 3rem;
+        overflow: hidden;
+        box-shadow: 0 40px 60px -20px rgba(249,115,22,0.3);
+        border: 1px solid rgba(249,115,22,0.1);
+        transition: all 0.5s ease;
+        height: 450px;
+    }
+    .map-container:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 50px 70px -20px #f97316;
+        border-color: #f97316;
+    }
+    .map-container iframe {
+        width: 100%;
+        height: 100%;
+        filter: grayscale(20%) sepia(10%) hue-rotate(340deg);
+        transition: filter 0.5s ease;
+    }
+    .map-container:hover iframe {
+        filter: grayscale(0%) sepia(0%) hue-rotate(0);
+    }
+    
+    /* ===== SECTION 5: SOCIAL CONNECT ===== */
+    .social-section {
+        background: linear-gradient(145deg, #f97316 0%, #fb923c 50%, #fbbf24 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .social-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.2;
+    }
+    .social-orb-1 {
+        width: 300px;
+        height: 300px;
+        background: white;
+        top: -100px;
+        left: -100px;
+        animation: float 8s ease-in-out infinite;
+    }
+    .social-orb-2 {
+        width: 400px;
+        height: 400px;
+        background: white;
+        bottom: -150px;
+        right: -150px;
+        animation: floatReverse 10s ease-in-out infinite;
+    }
+    .social-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 2rem;
+        padding: 2rem;
+        transition: all 0.4s ease;
+        text-align: center;
+        color: white;
+    }
+    .social-card:hover {
+        transform: translateY(-10px) scale(1.05);
+        background: rgba(255, 255, 255, 0.2);
+        border-color: white;
+        box-shadow: 0 30px 40px -15px rgba(0,0,0,0.2);
+    }
+    .social-icon {
+        width: 80px;
+        height: 80px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #f97316;
+        font-size: 2.5rem;
+        margin: 0 auto 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .social-card:hover .social-icon {
+        transform: scale(1.1) rotate(360deg);
+        color: #fb923c;
+    }
+    .social-name {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    .social-handle {
+        opacity: 0.9;
+        margin-bottom: 1.5rem;
+    }
+    .social-btn {
+        background: white;
+        color: #f97316;
+        padding: 0.75rem 2rem;
+        border-radius: 9999px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+    .social-btn:hover {
+        background: #f97316;
+        color: white;
+        transform: scale(1.05);
+    }
+    
+    /* ===== UTILITY ===== */
+    .reveal-text {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .reveal-text.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .loading-spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid white;
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== SECTION 1: CINEMATIC HERO ===== -->
+<section class="contact-hero relative overflow-hidden" style="margin-top: -8rem; padding-top: 3rem;">
+    <!-- Animated Orbs -->
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10 py-24 md:py-32">
+        <div class="max-w-4xl mx-auto text-center">
+            <!-- Animated badge -->
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-5 py-2.5 rounded-full text-orange-600 text-sm font-medium border border-orange-200 shadow-lg mb-8">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-600"></span>
+                </span>
+                GET IN TOUCH
+            </div>
+
+            <!-- Kinetic Typography -->
+            <h1 class="text-6xl md:text-8xl font-black text-gray-900 leading-[0.9] mb-8">
+                <span class="hero-title-word block">Contact</span>
+                <span class="hero-title-word block text-orange-500">Us</span>
+            </h1>
+
+            <p class="text-xl text-gray-600 mb-12 max-w-2xl mx-auto leading-relaxed reveal-text">
+                We'd love to hear from you. Whether you have questions, want to volunteer, or need support — reach out.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 2: CONTACT FORM ===== -->
+<section class="form-section py-20">
+    <div class="max-w-4xl mx-auto px-6">
+        <div class="form-card" data-aos="fade-up">
+            <!-- Success/Error Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="{% if message.tags == 'success' %}success-message{% else %}error-message{% endif %}" style="display: block;">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post" action="#" id="contact-form">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Name -->
+                    <div class="form-group" data-aos="fade-right" data-aos-delay="100">
+                        <label class="form-label" for="name">Full Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               placeholder="John Doe">
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group" data-aos="fade-left" data-aos-delay="200">
+                        <label class="form-label" for="email">Email Address *</label>
+                        <input type="email" class="form-control" id="email" name="email" required 
+                               placeholder="john@example.com">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="form-group" data-aos="fade-right" data-aos-delay="300">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" 
+                               placeholder="+234 123 456 7890">
+                    </div>
+
+                    <!-- Subject -->
+                    <div class="form-group" data-aos="fade-left" data-aos-delay="400">
+                        <label class="form-label" for="subject">Subject *</label>
+                        <select class="form-control" id="subject" name="subject" required>
+                            <option value="">Select a topic</option>
+                            <option value="general">General Inquiry</option>
+                            <option value="volunteer">Volunteer Opportunity</option>
+                            <option value="donation">Donation Support</option>
+                            <option value="partnership">Partnership</option>
+                            <option value="media">Media Request</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Message -->
+                <div class="form-group" data-aos="fade-up" data-aos-delay="500">
+                    <label class="form-label" for="message">Message *</label>
+                    <textarea class="form-control" id="message" name="message" required 
+                              placeholder="Tell us how we can help..."></textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center mt-8" data-aos="zoom-in" data-aos-delay="600">
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        <span>Send Message</span>
+                        <i class="fas fa-paper-plane"></i>
+                        <span class="loading-spinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 3: CONTACT INFO ===== -->
+<section class="info-section py-20 relative overflow-hidden">
+    <div class="info-orb info-orb-1"></div>
+    <div class="info-orb info-orb-2"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-16">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-white px-6 py-3 rounded-full inline-block mb-6">Connect With Us</span>
+            <h2 class="text-4xl md:text-5xl font-light text-gray-900 mb-4">Other Ways to Reach Us</h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Address -->
+            <div class="info-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="info-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h3 class="info-title">Visit Us</h3>
+                <p class="info-text">123 Abuja Road</p>
+                <p class="info-text">Gwagwalada </p>
+                <p class="info-text">Abuja, Nigeria</p>
+                <a href="https://maps.google.com" target="_blank" class="info-link mt-4">
+                    Get Directions <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Phone -->
+            <div class="info-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="info-icon">
+                    <i class="fas fa-phone-alt"></i>
+                </div>
+                <h3 class="info-title">Call Us</h3>
+                <p class="info-text">+234 123 456 7890</p>
+                <p class="info-text">+234 123 456 7891</p>
+                <p class="info-text text-sm text-gray-400 mt-2">Mon-Fri, 9am-5pm</p>
+                <a href="tel:+2341234567890" class="info-link mt-4">
+                    Call Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Email -->
+            <div class="info-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="info-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h3 class="info-title">Email Us</h3>
+                <p class="info-text">info@purevessels.org</p>
+                <p class="info-text">support@purevessels.org</p>
+                <p class="info-text">media@purevessels.org</p>
+                <a href="mailto:info@purevessels.org" class="info-link mt-4">
+                    Send Email <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Hours -->
+            <div class="info-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="info-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3 class="info-title">Office Hours</h3>
+                <p class="info-text">Monday - Friday</p>
+                <p class="info-text">9:00 AM - 5:00 PM</p>
+                <p class="info-text">Saturday: 10am - 2pm</p>
+                <p class="info-text text-sm text-gray-400 mt-2">Sunday: Closed</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 4: MAP ===== -->
+<section class="map-section py-20">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-12">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-orange-50 px-6 py-3 rounded-full inline-block mb-6">Find Us</span>
+            <h2 class="text-4xl md:text-5xl font-light text-gray-900 mb-4">Our Location</h2>
+        </div>
+
+        <div class="map-container" data-aos="zoom-in" data-aos-delay="100">
+            <iframe 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d252234.07121357523!2d7.398374!3d9.05785!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x104e0b2b9c5b3b7f%3A0x9b5e8e8e8e8e8e8e!2sAbuja%2C%20Nigeria!5e0!3m2!1sen!2s!4v1620000000000!5m2!1sen!2s" 
+                allowfullscreen="" 
+                loading="lazy">
+            </iframe>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 5: SOCIAL CONNECT ===== -->
+<section class="social-section py-20 relative overflow-hidden">
+    <div class="social-orb social-orb-1"></div>
+    <div class="social-orb social-orb-2"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <div class="text-center mb-16 text-white">
+            <span class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-5 py-2.5 rounded-full text-sm font-medium border border-white/30 shadow-lg mb-6">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                </span>
+                STAY CONNECTED
+            </span>
+            <h2 class="text-4xl md:text-5xl font-light mb-4">Follow Our Journey</h2>
+            <p class="text-orange-100 text-lg max-w-2xl mx-auto">Join us on social media for updates, stories, and ways to get involved.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Facebook -->
+            <a href="https://facebook.com/purevessels" target="_blank" class="social-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="social-icon">
+                    <i class="fab fa-facebook-f"></i>
+                </div>
+                <h3 class="social-name">Facebook</h3>
+                <p class="social-handle">@purevessels</p>
+                <span class="social-btn">Follow Us</span>
+            </a>
+
+            <!-- Instagram -->
+            <a href="https://instagram.com/purevessels" target="_blank" class="social-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="social-icon">
+                    <i class="fab fa-instagram"></i>
+                </div>
+                <h3 class="social-name">Instagram</h3>
+                <p class="social-handle">@purevessels</p>
+                <span class="social-btn">Follow Us</span>
+            </a>
+
+            <!-- X (Twitter) -->
+            <a href="https://twitter.com/purevessels" target="_blank" class="social-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="social-icon">
+                    <i class="fab fa-x-twitter"></i>
+                </div>
+                <h3 class="social-name">X (Twitter)</h3>
+                <p class="social-handle">@purevessels</p>
+                <span class="social-btn">Follow Us</span>
+            </a>
+
+            <!-- LinkedIn -->
+            <a href="https://linkedin.com/company/purevessels" target="_blank" class="social-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="social-icon">
+                    <i class="fab fa-linkedin-in"></i>
+                </div>
+                <h3 class="social-name">LinkedIn</h3>
+                <p class="social-handle">Pure Vessels</p>
+                <span class="social-btn">Connect</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 6: CTA ===== -->
+<section class="py-20 bg-white">
+    <div class="max-w-4xl mx-auto px-6 text-center">
+        <h2 class="text-4xl md:text-5xl font-light text-gray-900 mb-6" data-aos="fade-down">Need Immediate Assistance?</h2>
+        <p class="text-gray-600 text-lg mb-10 max-w-2xl mx-auto" data-aos="fade-up">
+            For urgent matters, please call our helpline or visit our office during business hours.
+        </p>
+        <div class="flex flex-wrap gap-4 justify-center" data-aos="zoom-in" data-aos-delay="200">
+            <a href="tel:+2341234567890" class="group bg-orange-500 hover:bg-orange-600 text-white px-10 py-5 rounded-full text-lg font-semibold shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1 inline-flex items-center gap-3">
+                <i class="fas fa-phone-alt"></i>
+                <span>Call Helpline</span>
+            </a>
+            <a href="mailto:info@purevessels.org" class="group bg-white border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white px-10 py-5 rounded-full text-lg font-semibold transition-all hover:-translate-y-1 inline-flex items-center gap-3">
+                <i class="fas fa-envelope"></i>
+                <span>Email Us</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Initialize AOS
+    AOS.init({
+        once: false,
+        mirror: true,
+        duration: 1000,
+        easing: 'ease-out-cubic'
+    });
+
+    // Form submission handling
+    const form = document.getElementById('contact-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const spinner = submitBtn.querySelector('.loading-spinner');
+    const btnText = submitBtn.querySelector('span:first-child');
+
+    form.addEventListener('submit', function(e) {
+        // Show loading state
+        submitBtn.disabled = true;
+        btnText.style.opacity = '0.7';
+        spinner.style.display = 'inline-block';
+        
+        // Form will submit normally to backend
+        // The loading state will be replaced by the response page
+    });
+
+    // Auto-hide messages after 5 seconds
+    const messages = document.querySelectorAll('.success-message, .error-message');
+    messages.forEach(message => {
+        setTimeout(() => {
+            message.style.display = 'none';
+        }, 5000);
+    });
+
+    // Reveal text animation on scroll
+    const revealTexts = document.querySelectorAll('.reveal-text');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.3 });
+
+    revealTexts.forEach(text => revealObserver.observe(text));
+});
+</script>
+{% endblock %}

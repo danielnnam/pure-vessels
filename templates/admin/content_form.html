@@ -1,0 +1,176 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if content %}Edit{% else %}New{% endif %} Content | Admin{% endblock %}
+<link rel="stylesheet" href="{% static '/css/admin_style.css' %}">
+
+{% block admin_content %}
+<div class="container py-4">
+    {% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} mb-3">
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in messages %}{% endfor %}
+{% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">{% if content %}Edit{% else %}New{% endif %} Content</h2>
+        <a href="{% url 'content_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Contents
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- TYPE -->
+                <div class="mb-3">
+                    <label>Content Type</label>
+                    <select name="content_type" id="content_type" class="form-select" required>
+                        <option value="blog" {% if content and content.content_type == 'blog' %}selected{% endif %}>Blog</option>
+                        <option value="media" {% if content and content.content_type == 'media' %}selected{% endif %}>Media</option>
+                        <option value="program" {% if content and content.content_type == 'program' %}selected{% endif %}>Program</option>
+                        <option value="story" {% if content and content.content_type == 'story' %}selected{% endif %}>Impact Story</option>
+                    </select>
+                </div>
+
+                <!-- BLOG / PROGRAM FIELDS -->
+                <div class="mb-3 content-field" id="field_title">
+                    <label>Title</label>
+                    <input type="text" name="title" class="form-control" value="{{ content.title|default:'' }}">
+                </div>
+
+                <div class="mb-3 content-field" id="field_short_desc">
+                    <label>Short Description</label>
+                    <textarea name="short_description" class="form-control">{{ content.short_description|default:'' }}</textarea>
+                </div>
+
+                <div class="mb-3 content-field" id="field_body">
+                    <label>Body</label>
+                    <textarea name="body" class="form-control">{{ content.body|default:'' }}</textarea>
+                </div>
+
+                <!-- MEDIA / PROGRAM FIELDS -->
+                <div class="mb-3 content-field" id="field_category">
+                    <label>Category</label>
+                    <select name="category" class="form-select">
+                        <option value="">-- Select Category --</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if content and content.category_id == category.id %}selected{% endif %}>
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3 content-field" id="field_image">
+                    <label>Featured Image</label>
+                    <input type="file" name="featured_image" class="form-control">
+
+                    {% if content and content.featured_image %}
+                        <img src="{{ content.featured_image.url }}" class="mt-2 rounded" width="150">
+                        <div class="form-check mt-1">
+                            <input type="checkbox" name="remove_image" id="remove_image" class="form-check-input">
+                            <label for="remove_image" class="form-check-label">Remove image</label>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3 content-field" id="field_video">
+                    <label>Featured Video</label>
+                    <input type="file" name="featured_video" class="form-control">
+                </div>
+
+                <!-- STORY FIELDS -->
+                <div class="mb-3 content-field" id="field_person_name">
+                    <label>Person Name</label>
+                    <input type="text" name="person_name" class="form-control" value="{{ content.story.person_name|default:'' }}">
+                </div>
+
+                <div class="mb-3 content-field" id="field_location">
+                    <label>Location</label>
+                    <input type="text" name="location" class="form-control" value="{{ content.story.location|default:'' }}">
+                </div>
+
+                <div class="mb-3 content-field" id="field_story_text">
+                    <label>Story Text</label>
+                    <textarea name="story_text" class="form-control">{{ content.story.story_text|default:'' }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Status</label>
+                    <select name="status" class="form-select">
+                        <option value="draft" {% if content and content.status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="published" {% if content and content.status == 'published' %}selected{% endif %}>Published</option>
+                    </select>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="is_active" class="form-check-input" id="is_active"
+                        {% if content and content.is_active %}checked{% endif %}>
+                    <label class="form-check-label" for="is_active">Active</label>
+                </div>
+
+
+                <button class="btn btn-primary">{% if content %}Update{% else %}Create{% endif %} Content</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    function toggleFields() {
+        const type = document.getElementById('content_type').value;
+
+        const allFields = [
+            'field_title',
+            'field_short_desc',
+            'field_body',
+            'field_category',
+            'field_image',
+            'field_video',
+            'field_person_name',
+            'field_location',
+            'field_story_text'
+        ];
+
+        allFields.forEach(function (f) {
+            const el = document.getElementById(f);
+            if (el) el.style.display = 'none';
+        });
+
+        if (type === 'blog') {
+            ['field_title','field_short_desc','field_body','field_image'].forEach(show);
+        } 
+        else if (type === 'media') {
+            ['field_title','field_image','field_video'].forEach(show);
+        } 
+        else if (type === 'program') {
+            ['field_title','field_short_desc','field_body','field_category','field_image'].forEach(show);
+        } 
+        else if (type === 'story') {
+            ['field_person_name','field_location','field_story_text','field_image'].forEach(show);
+        }
+    }
+
+    function show(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'block';
+    }
+
+    // run on load
+    toggleFields();
+
+    // run on change
+    document.getElementById('content_type').addEventListener('change', toggleFields);
+
+});
+</script>
+
+{% endblock %}

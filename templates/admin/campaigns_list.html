@@ -1,0 +1,393 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Campaigns | Admin{% endblock %}
+<link rel="stylesheet" href="{% static '/css/admin_style.css' %}">
+
+{% block admin_content %}
+<div class="container py-4">
+    {% if messages %}
+        <div class="position-fixed end-0 p-3" style="z-index: 1080; width: 270px; top: 0;">
+            {% for message in messages %}
+                {% if 'campaign' in message.tags %}
+                    <div class="toast align-items-center text-bg-{% if message.level_tag == 'error' %}danger{% else %}success{% endif %} border-0 show mb-2 auto-dismiss">
+                        <div class="d-flex">
+                            <div class="toast-body">
+                                {{ message }}
+                            </div>
+                            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                        </div>
+
+                        <!-- progress bar -->
+                        <div class="progress" style="height:3px;">
+                            <div class="progress-bar bg-white progress-bar-striped progress-bar-animated"
+                                style="width:100%" data-progress></div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Campaigns</h2>
+        <div class="d-flex gap-2">
+           <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
+                <i class="bi bi-plus-circle"></i> New Campaign
+            </button>
+        </div>
+    </div>
+
+    <!-- METRICS CARDS -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Total Campaigns</h6>
+                        <h3 class="fw-bold">{{ total_campaigns }}</h3>
+                        <small class="text-primary"><i class="bi bi-megaphone"></i> All campaigns</small>
+                    </div>
+                    <div class="card-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-megaphone"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Active</h6>
+                        <h3 class="fw-bold">{{ active_campaigns }}</h3>
+                        <small class="text-success"><i class="bi bi-check-circle"></i> Running</small>
+                    </div>
+                    <div class="card-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Completed</h6>
+                        <h3 class="fw-bold">{{ completed_campaigns }}</h3>
+                        <small class="text-primary"><i class="bi bi-flag"></i> Goal reached</small>
+                    </div>
+                    <div class="card-icon bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-flag"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex justify-content-between">
+                    <div>
+                        <h6 class="text-muted mb-2">Draft</h6>
+                        <h3 class="fw-bold">{{ draft_campaigns }}</h3>
+                        <small class="text-warning"><i class="bi bi-pencil"></i> Not live</small>
+                    </div>
+                    <div class="card-icon bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-pencil"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="data-table">
+        <div class="p-3 border-bottom d-flex justify-content-between">
+            <h5 class="fw-bold mb-0">Campaign Records</h5>
+            <input type="text" class="form-control form-control-sm" id="userSearch"  placeholder="Search campaign..." style="width:220px;">
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 text-nowrap">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Title</th>
+                        <th>Program</th>
+                        <th>Target</th>
+                        <th>Raised</th>
+                        <th>Status</th>
+                        <th>Start</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    {% for campaign in campaigns %}
+                    <tr>
+                        <td>
+                            {% if campaign.featured_image %}
+                                <img src="{{ campaign.featured_image.url }}" alt="Campaign Image"  class="rounded" style="width:50px; height:50px; object-fit:cover;">
+                            {% else %}
+                            <svg class="rounded" width="50" height="50" viewBox="0 0 24 24" fill="none"
+                                xmlns="http://www.w3.org/2000/svg" style="background:#f1f1f1; padding:6px;">
+                                <path d="M3 17L8 12L12 16L17 11L21 15V19H3V17Z" fill="#bdbdbd"/>
+                                <path d="M14 8C14 9.10457 13.1046 10 12 10C10.8954 10 10 9.10457 10 8C10 6.89543 10.8954 6 12 6C13.1046 6 14 6.89543 14 8Z" fill="#bdbdbd"/>
+                            </svg>
+                            {% endif %}
+
+                        </td>
+                        <td><strong>{{ campaign.title }}</strong></td>
+                        <td>{{ campaign.program.title|default:"—" }}</td>
+                        <td>₦{{ campaign.target_amount }}</td>
+                        <td>₦{{ campaign.amount_raised }}</td>
+                        <td>
+                            {% if campaign.status == 'active' %}
+                                <span class="badge bg-success">Active</span>
+                            {% elif campaign.status == 'completed' %}
+                                <span class="badge bg-primary">Completed</span>
+                            {% elif campaign.status == 'paused' %}
+                                <span class="badge bg-danger">Paused</span>
+                            {% else %}
+                                <span class="badge bg-warning">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ campaign.created_at|date:"M d, Y" }}</td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-light text-primary" data-bs-toggle="modal" data-bs-target="#editCampaign{{ campaign.id }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="btn btn-sm btn-light text-danger" data-bs-toggle="modal" data-bs-target="#deleteCampaign{{ campaign.id }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- EDIT MODAL -->
+                    <div class="modal fade" id="editCampaign{{ campaign.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-lg modal-dialog-centered">
+                            <div class="modal-content">
+                                <form method="POST" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="campaign_id" value="{{ campaign.id }}">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Edit Campaign</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">Title</label>
+                                            <input name="title" value="{{ campaign.title }}" class="form-control" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Program</label>
+                                            <select name="program" class="form-select">
+                                                <option value="">---</option>
+                                                {% for p in programs %}
+                                                <option value="{{ p.id }}" {% if campaign.program_id == p.id %}selected{% endif %}>
+                                                    {{ p.title }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Target Amount</label>
+                                            <input type="number" name="target_amount" value="{{ campaign.target_amount }}" class="form-control" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Status</label>
+                                            <select name="status" class="form-select">
+                                                <option value="draft" {% if campaign.status == 'draft' %}selected{% endif %}>Draft</option>
+                                                <option value="active" {% if campaign.status == 'active' %}selected{% endif %}>Active</option>
+                                                <option value="completed" {% if campaign.status == 'completed' %}selected{% endif %}>Completed</option>
+                                                <option value="paused" {% if campaign.status == 'paused' %}selected{% endif %}>Paused</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label">Campaign Image</label>
+                                            <input type="file" name="featured_image" accept="image/*" class="form-control" onchange="previewImage(event, 'editPreview{{ campaign.id }}')">
+                                                {% if campaign.featured_image %}
+                                                    <img id="editPreview{{ campaign.id }}"  src="{{ campaign.featured_image.url }}" alt="Preview" class="mt-2 rounded" style="width:120px; height:80px; object-fit:cover;"  >
+                                                {% else %}
+                                                    <svg class="rounded mt-2" width="120" height="80" viewBox="0 0 24 24" fill="none"
+                                                        xmlns="http://www.w3.org/2000/svg" style="background:#f1f1f1; padding:6px;">
+                                                        <path d="M3 17L8 12L12 16L17 11L21 15V19H3V17Z" fill="#bdbdbd"/>
+                                                        <path d="M14 8C14 9.10457 13.1046 10 12 10C10.8954 10 10 9.10457 10 8C10 6.89543 10.8954 6 12 6C13.1046 6 14 6.89543 14 8Z" fill="#bdbdbd"/>
+                                                    </svg>
+                                                {% endif %}
+                                        </div>
+
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-primary">Update</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DELETE MODAL -->
+                    <div class="modal fade" id="deleteCampaign{{ campaign.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Delete Campaign</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    Are you sure you want to delete <strong>{{ campaign.title }}</strong>?
+                                </div>
+                                <div class="modal-footer">
+                                    <a href="?delete={{ campaign.id }}" class="btn btn-danger">Yes, Delete</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            No campaigns yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <div class="d-flex justify-content-between align-items-center mt-4 px-2 mb-2">
+
+                <!-- LEFT : PAGE INFO -->
+                <div class="text-muted small">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </div>
+
+                <!-- RIGHT : NUMBERS -->
+                <nav>
+                    <ul class="pagination mb-0">
+
+                        <!-- Prev -->
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                &laquo;
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Numbers -->
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Next -->
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                &raquo;
+                            </a>
+                        </li>
+                        {% endif %}
+
+                    </ul>
+                </nav>
+
+            </div>
+        {% endif %}
+
+
+    </div>
+
+    <!-- CREATE MODAL -->
+    <div class="modal fade" id="createCampaignModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="modal-header">
+                        <h5 class="modal-title">Create Campaign</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input name="title" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Program</label>
+                            <select name="program" class="form-select">
+                                <option value="">---</option>
+                                {% for p in programs %}
+                                <option value="{{ p.id }}">{{ p.title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Target Amount</label>
+                            <input type="number" name="target_amount" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="draft">Draft</option>
+                                <option value="active">Active</option>
+                                <option value="completed">Completed</option>
+                                <option value="paused">Paused</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Campaign Image</label>
+                            <input type="file" name="featured_image" accept="image/*" class="form-control" onchange="previewImage(event, 'createPreview')">
+                            <img id="createPreview" 
+                                 src="/static/images/default_campaign.png" 
+                                 alt="Preview" class="mt-2 rounded" style="width:120px; height:80px; object-fit:cover;">
+                        </div>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary">Save Campaign</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static '/js/main.js' %}"></script>
+<script>
+function previewImage(event, previewId) {
+    const input = event.target;
+    const preview = document.getElementById(previewId);
+    if(input.files && input.files[0]){
+        const reader = new FileReader();
+        reader.onload = e => preview.src = e.target.result;
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+
+document.querySelectorAll(".auto-dismiss").forEach(toast => {
+    const bar = toast.querySelector("[data-progress]");
+    let width = 100;
+
+    const timer = setInterval(() => {
+        width -= 2;
+        bar.style.width = width + "%";
+
+        if (width <= 0) {
+            clearInterval(timer);
+            toast.remove();
+        }
+    }, 60);  // around 3–4 seconds
+});
+</script>
+{% endblock %}

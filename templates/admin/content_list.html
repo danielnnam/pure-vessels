@@ -1,0 +1,268 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Contents | Admin{% endblock %}
+<link rel="stylesheet" href="{% static '/css/admin_style.css' %}">
+
+{% block admin_content %}
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Contents</h2>
+        <a href="{% url 'content_create' %}">
+            <button class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> New Content
+        </button>
+        </a>
+    </div>
+
+    <!-- METRICS -->
+    <div class="row g-4 mb-4">
+        <!-- Total Contents -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Total Contents</h6>
+                            <h3 class="fw-bold">{{ total_contents }}</h3>
+                            <small class="text-primary">
+                                <i class="bi bi-collection"></i> All contents
+                            </small>
+                        </div>
+                        <div class="card-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-collection"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Published -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Published</h6>
+                            <h3 class="fw-bold">{{ published_contents }}</h3>
+                            <small class="text-success">
+                                <i class="bi bi-check-circle"></i> Live
+                            </small>
+                        </div>
+                        <div class="card-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Draft -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Draft</h6>
+                            <h3 class="fw-bold">{{ draft_contents }}</h3>
+                            <small class="text-warning">
+                                <i class="bi bi-pencil"></i> Not published
+                            </small>
+                        </div>
+                        <div class="card-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-pencil"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inactive -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Inactive</h6>
+                            <h3 class="fw-bold">{{ inactive_contents }}</h3>
+                            <small class="text-danger">
+                                <i class="bi bi-x-circle"></i> Disabled
+                            </small>
+                        </div>
+                        <div class="card-icon bg-danger bg-opacity-10 text-danger">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="data-table">
+        <div class="p-3 border-bottom d-flex justify-content-between">
+            <h5 class="fw-bold mb-0">All Contents</h5>
+            <input type="text" class="form-control form-control-sm" id="contentSearch"
+                   placeholder="Search contents..." style="width:220px;">
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 text-nowrap">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Media</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="contentsTableBody">
+                {% for content in contents %}
+                    <tr>
+                        <td>
+                            <strong>{{ content.title }}</strong><br>
+                            <small class="text-muted">{{ content.short_description|truncatechars:25 }}</small>
+                        </td>
+                        <td>{{ content.get_content_type_display }}</td>
+                        <td>{{ content.category.name|default:"—" }}</td>
+                        <td>
+                            {% if content.featured_image %}
+                                <img src="{{ content.featured_image.url }}" class="border rounded-3" alt="Image" style="width:50px; height:50px; object-fit:cover;">
+                            {% elif content.featured_video %}
+                                <i class="bi bi-camera-video text-muted fs-4"></i>
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not content.is_active %}
+                                <span class="badge bg-secondary">Inactive</span>
+                            {% elif content.status == 'published' %}
+                                <span class="badge bg-success">Published</span>
+                            {% elif content.status == 'draft' %}
+                                <span class="badge bg-warning">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ content.created_at|date:"M d, Y" }}</td>
+                        <td class="text-end">
+                            <!-- EDIT -->
+                            <a href="{% url 'content_edit' content.id %}" class="btn btn-sm btn-light text-primary" title="Edit Content">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <!-- DELETE -->
+                            <button class="btn btn-sm btn-light text-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ content.id }}">
+                                <i class="bi bi-trash"></i> 
+                            </button>
+                        </td>
+                    </tr>
+
+
+                    <!-- Delete Modal -->
+                    <div class="modal fade" id="deleteModal{{ content.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ content.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="deleteModalLabel{{ content.id }}">Confirm Delete</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            Are you sure you want to delete "<strong>{{ content.title }}</strong>"?
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <form method="post" action="{% url 'content_delete' content.id %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                            </form>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            No contents found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+                </tbody>
+            </table>
+
+                {% if contents.has_other_pages %}
+                <nav class="p-3">
+                <ul class="pagination justify-content-end mb-0">
+
+                    <!-- Previous -->
+                    {% if contents.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ contents.previous_page_number }}">Previous</a>
+                    </li>
+                    {% endif %}
+
+                    {% with current=contents.number total=contents.paginator.num_pages %}
+
+                        <!-- First page -->
+                        {% if current > 3 %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">1</a>
+                        </li>
+                        {% if current > 4 %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                        {% endif %}
+                        {% endif %}
+
+                        <!-- Pages around current -->
+                        {% for num in contents.paginator.page_range %}
+                            {% if num >= current|add:-2 and num <= current|add:2 %}
+                                {% if contents.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+
+                        <!-- Last page -->
+                        {% if current < total|add:-2 %}
+                            {% if current < total|add:-3 %}
+                            <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ total }}">{{ total }}</a>
+                        </li>
+                        {% endif %}
+
+                    {% endwith %}
+
+                    <!-- Next -->
+                    {% if contents.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ contents.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+                </nav>
+                {% endif %}
+
+        </div>
+        
+    </div>
+</div>
+
+
+<!-- Bootstrap JS Bundle (includes Popper for modals, dropdowns, etc.) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-..." crossorigin="anonymous"></script>
+
+{% endblock %}

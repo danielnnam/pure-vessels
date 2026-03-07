@@ -1,0 +1,177 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block admin_content %}
+
+<style>
+.settings-wrapper {
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+.settings-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+.settings-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    transition: 0.3s ease;
+}
+
+.settings-card:hover {
+    transform: translateY(-3px);
+}
+
+.settings-card h5 {
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.form-control {
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: 1px solid #e5e5e5;
+    transition: 0.2s;
+}
+
+.form-control:focus {
+    border-color: #1f257a;
+    box-shadow: 0 0 0 2px rgba(31, 36, 122, 0.1);
+}
+
+.save-btn {
+    background: #071de5cb;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: 0.3s ease;
+    color: white;
+}
+
+.save-btn:hover {
+    background: #122b9a;
+    color: white;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e9f5ef;
+}
+
+.divider {
+    height: 1px;
+    background: #eee;
+    margin: 20px 0;
+}
+</style>
+
+<div class="settings-wrapper">
+
+    <div class="settings-title">
+        Profile Settings
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'profile' in message.tags %}
+                <div class="alert alert-{{ message.level_tag }} rounded-3">
+                    {{ message }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-4">
+
+            <!-- LEFT SIDE -->
+            <div class="col-md-6">
+                <div class="settings-card">
+
+                    <h5>Personal Information</h5>
+
+                    <div class="text-center mb-4">
+                        {% if user.profile_image %}
+                            <img src="{{ user.profile_image.url }}" class="profile-avatar">
+                        {% else %}
+                            <img
+                                src="https://ui-avatars.com/api/?name={{ request.user.username|default:'Admin' }}&background=3a86ff&color=fff"
+                                class="profile-avatar d-flex align-items-center justify-content-center bg-light text-muted"
+                                width="40"
+                                alt="Admin"
+                            >
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <input type="text" name="username" value="{{ user.username }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" value="{{ user.email }}" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone_number" value="{{ user.phone_number }}" class="form-control">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="col-md-6">
+                <div class="settings-card">
+
+                    <h5>Security Settings</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" name="old_password" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="new_password" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" class="form-control">
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <p class="text-muted small">
+                        For security reasons, you will remain logged in after password change.
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-end mt-4">
+            <button type="submit" class="save-btn">
+                Save Changes
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,248 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Users{% endblock %}
+
+<link rel="stylesheet" href="{% static '/css/admin_style.css' %}">
+
+{% block admin_content %}
+<div>
+
+    <!-- Toast Messages -->
+    {% if messages %}
+    <div class="position-fixed end-0 p-3" style="z-index: 1080; width: 270px; top: 0;">
+        {% for message in messages %}
+            {% if 'users' in message.tags %}
+                <div class="toast align-items-center text-bg-{% if message.level_tag == 'error' %}danger{% else %}success{% endif %} border-0 show mb-2 auto-dismiss">
+                    <div class="d-flex">
+                        <div class="toast-body">{{ message }}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                    <div class="progress" style="height:3px;">
+                        <div class="progress-bar bg-white progress-bar-striped progress-bar-animated" style="width:100%" data-progress></div>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold">Users</h1>
+        <button class="btn btn-primary" onclick="openCreateUser()">
+            <i class="bi bi-plus-circle me-1"></i> New User
+        </button>
+    </div>
+
+    <!-- Metric Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Total Users</h6>
+                    <h3 class="fw-bold"><span id="metric-user-count">{{ user_count }}</span></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in" style="animation-delay: .1s;">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Active Users</h6>
+                    <h3 class="fw-bold"><span id="metric-active-count">{{ active_count }}</span></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in" style="animation-delay: .2s;">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Staff Users</h6>
+                    <h3 class="fw-bold"><span id="metric-staff-count">{{ staff_count }}</span></h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in" style="animation-delay: .3s;">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Inactive Users</h6>
+                    <h3 class="fw-bold"><span id="metric-inactive-count">{{ inactive_count }}</span></h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="data-table mb-5">
+        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">All Users</h5>
+            <input type="text" class="form-control form-control-sm" id="userSearch" placeholder="Search users..." style="width: 220px;">
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 text-nowrap">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Date Joined</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>
+                            <div>{{ user.email }}</div>
+                        </td>
+                        <td>{{ user.phone_number }}</td>
+                        <td>
+                            {% if user.is_superuser %}<span class="badge bg-danger">Superuser</span>
+                            {% elif user.is_staff %}<span class="badge bg-primary">Staff</span>
+                            {% else %}<span class="badge bg-secondary">User</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}<span class="badge bg-success">Active</span>
+                            {% else %}<span class="badge bg-warning text-dark">Inactive</span>{% endif %}
+                        </td>
+                        <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                        <td class="text-end">
+                            <!-- Edit -->
+                            <button class="btn btn-outline-success btn-sm"
+                                onclick="openEditUser(
+                                    '{{ user.id }}',
+                                    '{{ user.email|escapejs }}',
+                                    '{{ user.username|escapejs }}',
+                                    '{{ user.phone_number|default_if_none:''|escapejs }}',
+                                    {{ user.is_staff|yesno:'true,false' }},
+                                    {{ user.is_active|yesno:'true,false' }},
+                                    {% if user.is_superuser %}true{% else %}false{% endif %}
+                                )">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <!-- Delete -->
+                            <button class="btn btn-outline-danger btn-sm"
+                                onclick="openDeleteUser('{{ user.id }}', '{{ user.email|escapejs }}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">No users found</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex justify-content-between align-items-center mt-3 px-3 mb-2">
+            <div><small class="text-muted">Page {{ users.number }} of {{ users.paginator.num_pages }}</small></div>
+            <nav aria-label="Page navigation">
+                <ul class="pagination pagination-md mb-0">
+                    {% if users.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ users.previous_page_number }}">&laquo;</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&laquo;</span></li>
+                    {% endif %}
+                    {% for num in users.paginator.page_range %}
+                        {% if users.number == num %}
+                            <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num >= users.number|add:"-2" and num <= users.number|add:"2" %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% elif num == 1 or num == users.paginator.num_pages %}
+                            <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% elif num == users.number|add:"-3" or num == users.number|add:"3" %}
+                            <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if users.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ users.next_page_number }}">&raquo;</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">&raquo;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ================= USER FORM POPUP ================= -->
+    <div class="popup-overlay" id="userPopup">
+        <div class="popup-container">
+            <h4 class="fw-bold mb-4" id="popupTitle">New User</h4>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="user_id" id="user_id">
+                <div class="mb-3">{{ form.email.label_tag }} {{ form.email }}</div>
+                <div class="mb-3">{{ form.username.label_tag }} {{ form.username }}</div>
+                <div class="mb-3">{{ form.phone_number.label_tag }} {{ form.phone_number }}</div>
+                <div class="mb-3">{{ form.password.label_tag }} {{ form.password }}</div>
+                <div class="form-check mb-2">{{ form.is_active }} {{ form.is_active.label_tag }}</div>
+                <div class="form-check mb-3">{{ form.is_staff }} {{ form.is_staff.label_tag }}</div>
+                {% if current_user.is_superuser %}
+                <div class="form-check mb-3">{{ form.is_superuser }} {{ form.is_superuser.label_tag }}</div>
+                {% endif %}
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary" onclick="closeUserPopup()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= DELETE POPUP ================= -->
+    <div class="popup-overlay" id="deletePopup">
+        <div class="popup-container">
+            <h4 class="fw-bold text-danger mb-3">Delete User</h4>
+            <p>Are you sure you want to delete <strong id="deleteEmail"></strong>?</p>
+            <form method="post" id="deleteForm">
+                {% csrf_token %}
+                <input type="hidden" name="delete_user_id" id="delete_user_id">
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-outline-secondary" onclick="closeUserPopup()">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script src="{% static '/js/main.js' %}"></script>
+<script>
+    function openCreateUser() {
+        document.getElementById('popupTitle').innerText = "New User";
+        document.getElementById('user_id').value = "";
+        document.querySelector('#userPopup form').reset();
+        document.getElementById('userPopup').classList.add('show');
+    }
+
+    function openEditUser(id, email, username, phone, staff, active, superuser=false) {
+        document.getElementById('popupTitle').innerText = "Edit User";
+        document.getElementById('user_id').value = id;
+        document.getElementById('id_email').value = email;
+        document.getElementById('id_username').value = username;
+        document.getElementById('id_phone_number').value = phone || '';
+        document.getElementById('id_is_staff').checked = staff === "True" || staff === true;
+        document.getElementById('id_is_active').checked = active === "True" || active === true;
+        if(document.getElementById('id_is_superuser')){
+            document.getElementById('id_is_superuser').checked = superuser;
+        }
+        document.getElementById('userPopup').classList.add('show');
+    }
+
+    function openDeleteUser(id, email){
+        document.getElementById('delete_user_id').value = id;
+        document.getElementById('deleteEmail').innerText = email;
+        document.getElementById('deletePopup').classList.add('show');
+    }
+
+    function closeUserPopup(){
+        document.getElementById('userPopup').classList.remove('show');
+        document.getElementById('deletePopup').classList.remove('show');
+    }
+</script>
+
+{% endblock %}

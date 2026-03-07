@@ -1,0 +1,225 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}Get Involve - Pure Vessels{% endblock %}
+
+{% block content %}
+<div class="bg-white">
+
+    <!-- Hero Section -->
+    <section class="relative">
+        <div class="relative">
+            <img src="{% static 'images/get_involved_hero.png' %}"
+                class="w-full h-[70vh] object-cover"
+                alt="Helping Hands">
+
+            <!-- Dark overlay -->
+            <div class="absolute inset-0 bg-black/60"></div>
+        </div>
+
+        
+        <div class="absolute inset-0 flex items-center justify-center text-center text-white px-6">
+            <div>
+                <h1 class="text-4xl md:text-6xl font-extrabold mb-4">
+                    Get Involved With Pure Vessels
+                </h1>
+                <p class="text-lg md:text-2xl max-w-3xl mx-auto">
+                    Become a vessel of hope. Your time, skills, and support help us reach vulnerable communities across Nigeria.
+                </p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Why Get Involved -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-orange-600 mb-6">Why Your Involvement Matters</h2>
+            <p class="text-gray-700 max-w-3xl mx-auto text-lg">
+                At Pure Vessels, we believe that compassion becomes powerful when people come together.  
+                When you volunteer, donate, or partner with us, you directly support food relief, medical outreach,  
+                empowerment programs, and community transformation across Nigeria.
+            </p>
+        </div>
+
+        <!-- Stats -->
+        <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-10 mt-12 text-center">
+            <div class="bg-white p-10 rounded-2xl shadow">
+                <h3 class="text-4xl font-bold text-orange-600">10,000+</h3>
+                <p class="text-gray-600 mt-2">Lives Impacted</p>
+            </div>
+            <div class="bg-white p-10 rounded-2xl shadow">
+                <h3 class="text-4xl font-bold text-orange-600">50+</h3>
+                <p class="text-gray-600 mt-2">Communities Reached</p>
+            </div>
+            <div class="bg-white p-10 rounded-2xl shadow">
+                <h3 class="text-4xl font-bold text-orange-600">200+</h3>
+                <p class="text-gray-600 mt-2">Active Volunteers</p>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Ways to Get Involved -->
+    <section class="max-w-7xl mx-auto px-6 py-20">
+        <h2 class="text-3xl md:text-4xl font-bold text-center text-orange-600 mb-12">
+            Ways You Can Get Involved
+        </h2>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
+
+            <!-- Volunteer -->
+            <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1497493292307-31c376b6e479"
+                     class="h-52 w-full object-cover" style="object-position: top;" alt="">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-3">Volunteer With Us</h3>
+                    <p class="text-gray-600 mb-4">
+                        Join our outreach missions, community programs, and special events across Nigeria.
+                        Your presence brings hope and strengthens our impact.
+                    </p>
+                    <a href="#" class="text-orange-600 font-semibold hover:underline">
+                        Become a volunteer →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Donate -->
+            <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+                <img src="{% static 'images/donate.jpg' %}"
+                     class="h-52 w-full object-cover" style="object-position: top;" alt="">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-3">Make a Donation</h3>
+                    <p class="text-gray-600 mb-4">
+                        Your giving provides meals, medical supplies, clothing, and relief materials
+                        for families in vulnerable communities.
+                    </p>
+                    <a href="#" class="text-orange-600 font-semibold hover:underline">
+                        Support the mission →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Partner -->
+            <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+                <img src="{% static 'images/patner.jpg' %}"
+                     class="h-52 w-full object-cover" style="object-position: top;" alt="">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-3">Partner With Us</h3>
+                    <p class="text-gray-600 mb-4">
+                        We collaborate with businesses, NGOs, churches, and community groups to expand our reach.
+                    </p>
+                    <a href="#" class="text-orange-600 font-semibold hover:underline">
+                        Explore partnerships →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ambassador -->
+            <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+                <img src="{% static 'images/brand.avif' %}"
+                     class="h-52 w-full object-cover" style="object-position: top;" alt="">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-3">Become an Ambassador</h3>
+                    <p class="text-gray-600 mb-4">
+                        Represent Pure Vessels in your school, workplace, or community.
+                        Raise awareness about our mission.
+                    </p>
+                    <a href="#" class="text-orange-600 font-semibold hover:underline">
+                        Join as an ambassador →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Host a Drive -->
+            <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+                <img src="{% static 'images/host.jpg' %}"
+                     class="h-52 w-full object-cover" style="object-position: top;" alt="">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-3">Host a Community Drive</h3>
+                    <p class="text-gray-600 mb-4">
+                        Organize a food, clothing, or book donation drive with your friends, church,
+                        or workplace. Every item counts.
+                    </p>
+                    <a href="#" class="text-orange-600 font-semibold hover:underline">
+                        Start a drive →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Join Staff -->
+            <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c"
+                     class="h-52 w-full object-cover" alt="">
+                <div class="p-6">
+                    <h3 class="text-2xl font-bold text-orange-600 mb-3">Join Our Team</h3>
+                    <p class="text-gray-600 mb-4">
+                        Work with a passionate team driven to create lasting community transformation.
+                    </p>
+                    <a href="#" class="text-orange-600 font-semibold hover:underline">
+                        View open roles →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Testimonial Section -->
+    <section class="py-20 bg-gray-100">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-orange-600 mb-8">Voices of Impact</h2>
+            <p class="text-gray-700 max-w-3xl mx-auto mb-12">
+                Hear from individuals whose lives have been touched through Pure Vessels’ outreach programs.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e"
+                         class="w-20 h-20 rounded-full mx-auto mb-4">
+                    <p class="text-gray-600 italic">
+                        “Pure Vessels gave my family food support when we had nothing.
+                        Their team made us feel seen and valued.”
+                    </p>
+                    <h4 class="mt-3 font-bold text-orange-600">Grace, Lagos</h4>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde"
+                         class="w-20 h-20 rounded-full mx-auto mb-4">
+                    <p class="text-gray-600 italic">
+                        “Volunteering with Pure Vessels changed my perspective.
+                        I’ve never felt more fulfilled helping others.”
+                    </p>
+                    <h4 class="mt-3 font-bold text-orange-600">Daniel, Abuja</h4>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <img src="https://images.unsplash.com/photo-1544723795-3fb6469f5b39"
+                         class="w-20 h-20 rounded-full mx-auto mb-4">
+                    <p class="text-gray-600 italic">
+                        “Their community programs are real, intentional, and impactful.
+                        Pure Vessels is truly changing lives.”
+                    </p>
+                    <h4 class="mt-3 font-bold text-orange-600">Amaka, Port Harcourt</h4>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- CTA -->
+    <section class="py-20 bg-orange-600 text-white text-center">
+        <div class="max-w-4xl mx-auto px-6">
+            <h2 class="text-4xl font-extrabold mb-4">Ready to Make a Difference?</h2>
+            <p class="text-lg mb-6">
+                Whether through volunteering, donations, or partnerships — your involvement brings hope.
+            </p>
+            <a href="#" class="px-8 py-3 bg-white text-orange-600 font-semibold rounded-full shadow-lg">
+                Contact Us Today
+            </a>
+        </div>
+    </section>
+
+</div>
+{% endblock content %}

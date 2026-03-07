@@ -1,0 +1,830 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}Our Impact - Pure Vessels Outreach{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    /* ===== GLOBAL MOTION ===== */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(1deg); }
+    }
+    @keyframes floatReverse {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(15px) rotate(-1deg); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* ===== SECTION 1: CINEMATIC HERO ===== */
+    .impact-hero {
+        position: relative;
+        height: 80vh;
+        min-height: 600px;
+        overflow: hidden;
+    }
+    .impact-hero-bg {
+        position: absolute;
+        inset: 0;
+        background-image: url('https://images.unsplash.com/photo-1519682337058-a94d519337bc?q=80&w=2670&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+        filter: brightness(0.4) saturate(1.2);
+        transform: scale(1.1);
+        animation: slowZoom 20s ease-in-out infinite alternate;
+    }
+    @keyframes slowZoom {
+        from { transform: scale(1); }
+        to { transform: scale(1.1); }
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.3;
+        mix-blend-mode: screen;
+    }
+    .hero-orb-1 {
+        width: 500px;
+        height: 500px;
+        background: #f97316;
+        top: -100px;
+        right: -100px;
+        animation: float 12s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+        width: 600px;
+        height: 600px;
+        background: #fb923c;
+        bottom: -200px;
+        left: -200px;
+        animation: floatReverse 15s ease-in-out infinite;
+    }
+    .hero-title-word {
+        display: inline-block;
+        opacity: 0;
+        animation: slideInLeft 0.8s ease-out forwards;
+    }
+    .hero-title-word:nth-child(1) { animation-delay: 0.2s; }
+    .hero-title-word:nth-child(2) { animation-delay: 0.4s; }
+    .hero-title-word:nth-child(3) { animation-delay: 0.6s; }
+    
+    /* ===== SECTION 2: IMPACT STATS - 3D Floating Cards ===== */
+    .stats-section {
+        background: linear-gradient(165deg, #fff7ed 0%, #ffffff 50%, #fff7ed 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 2rem;
+        padding: 2.5rem 1.5rem;
+        box-shadow: 0 30px 50px -20px rgba(0,0,0,0.1);
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+        border: 1px solid rgba(249,115,22,0.1);
+    }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 30% 30%, rgba(249,115,22,0.1), transparent 70%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+    .stat-card:hover {
+        transform: translateY(-15px) rotateX(2deg) rotateY(2deg);
+        box-shadow: 0 50px 70px -20px rgba(249,115,22,0.4);
+        border-color: #f97316;
+    }
+    .stat-card:hover::before {
+        opacity: 1;
+    }
+    .stat-number {
+        font-size: 4.5rem;
+        font-weight: 800;
+        line-height: 1;
+        background: linear-gradient(135deg, #f97316 0%, #fb923c 50%, #fbbf24 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+        animation: countUp 1s ease-out forwards;
+    }
+    .stat-label {
+        font-size: 1.1rem;
+        color: #4b5563;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+    }
+    .stat-icon {
+        position: absolute;
+        bottom: 1rem;
+        right: 1rem;
+        font-size: 5rem;
+        color: rgba(249,115,22,0.1);
+        transition: all 0.5s ease;
+    }
+    .stat-card:hover .stat-icon {
+        transform: scale(1.2) rotate(10deg);
+        color: rgba(249,115,22,0.2);
+    }
+    
+    /* ===== SECTION 3: FOCUS AREAS - Cinematic Cards ===== */
+    .focus-section {
+        background: #ffffff;
+        position: relative;
+    }
+    .focus-card {
+        background: white;
+        border-radius: 2rem;
+        overflow: hidden;
+        box-shadow: 0 30px 50px -20px rgba(0,0,0,0.15);
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .focus-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 50px 70px -20px rgba(249,115,22,0.4);
+    }
+    .focus-image {
+        height: 280px;
+        overflow: hidden;
+        position: relative;
+    }
+    .focus-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s ease;
+    }
+    .focus-card:hover .focus-image img {
+        transform: scale(1.1);
+    }
+    .focus-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.5), transparent);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+    }
+    .focus-card:hover .focus-overlay {
+        opacity: 1;
+    }
+    .focus-content {
+        padding: 2rem;
+        flex: 1;
+        background: white;
+        position: relative;
+    }
+    .focus-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 1rem;
+        position: relative;
+        display: inline-block;
+    }
+    .focus-title::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: #f97316;
+        transition: width 0.3s ease;
+    }
+    .focus-card:hover .focus-title::after {
+        width: 100%;
+    }
+    .focus-description {
+        color: #6b7280;
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+    }
+    .focus-stats {
+        display: flex;
+        gap: 1.5rem;
+        margin-top: auto;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(249,115,22,0.1);
+    }
+    .focus-stat {
+        text-align: center;
+        flex: 1;
+    }
+    .focus-stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #f97316;
+    }
+    .focus-stat-label {
+        font-size: 0.8rem;
+        color: #9ca3af;
+    }
+    
+    /* ===== SECTION 4: TESTIMONIALS - Floating Glass Cards ===== */
+    .testimonials-section {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .testimonial-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.15;
+    }
+    .testimonial-orb-1 {
+        width: 400px;
+        height: 400px;
+        background: #f97316;
+        top: -200px;
+        left: -200px;
+        animation: float 10s ease-in-out infinite;
+    }
+    .testimonial-orb-2 {
+        width: 500px;
+        height: 500px;
+        background: #fb923c;
+        bottom: -250px;
+        right: -250px;
+        animation: floatReverse 12s ease-in-out infinite;
+    }
+    .testimonial-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(249,115,22,0.2);
+        border-radius: 2rem;
+        padding: 2rem;
+        box-shadow: 0 30px 50px -20px rgba(249,115,22,0.2);
+        transition: all 0.4s ease;
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .testimonial-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        background: rgba(255, 255, 255, 0.95);
+        border-color: #f97316;
+        box-shadow: 0 40px 60px -15px #f97316;
+    }
+    .testimonial-quote {
+        font-size: 4rem;
+        color: rgba(249,115,22,0.2);
+        position: absolute;
+        top: 1rem;
+        right: 1.5rem;
+        font-family: serif;
+        line-height: 1;
+    }
+    .testimonial-text {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #4b5563;
+        margin-bottom: 2rem;
+        flex: 1;
+        position: relative;
+        z-index: 2;
+    }
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-top: 1px solid rgba(249,115,22,0.2);
+        padding-top: 1.5rem;
+    }
+    .testimonial-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.5rem;
+    }
+    .testimonial-info h4 {
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 0.25rem;
+    }
+    .testimonial-info p {
+        color: #f97316;
+        font-size: 0.9rem;
+    }
+    
+    /* ===== SECTION 5: GALLERY - Masonry Grid ===== */
+    .gallery-section {
+        background: #ffffff;
+        position: relative;
+    }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        grid-auto-flow: dense;
+    }
+    .gallery-item {
+        position: relative;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        cursor: pointer;
+        aspect-ratio: 4/3;
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        opacity: 0;
+        animation: scaleIn 0.8s ease-out forwards;
+    }
+    .gallery-item:nth-child(3n+1) { animation-delay: 0.1s; }
+    .gallery-item:nth-child(3n+2) { animation-delay: 0.3s; }
+    .gallery-item:nth-child(3n+3) { animation-delay: 0.5s; }
+    
+    .gallery-item:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 30px 40px -15px rgba(249,115,22,0.4);
+    }
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s ease;
+    }
+    .gallery-item:hover img {
+        transform: scale(1.1);
+    }
+    .gallery-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        display: flex;
+        align-items: flex-end;
+        padding: 1.5rem;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+    }
+    .gallery-item:hover .gallery-overlay {
+        opacity: 1;
+    }
+    .gallery-caption {
+        color: white;
+        font-weight: 600;
+        transform: translateY(20px);
+        transition: transform 0.4s ease;
+    }
+    .gallery-item:hover .gallery-caption {
+        transform: translateY(0);
+    }
+    
+    /* ===== SECTION 6: CTA ===== */
+    .impact-cta {
+        background: linear-gradient(145deg, #f97316 0%, #fb923c 50%, #fbbf24 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .cta-particles {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 50%, rgba(255,255,255,0.2) 0%, transparent 50%);
+        animation: pulseGlow 4s ease-in-out infinite;
+    }
+    .cta-content {
+        position: relative;
+        z-index: 2;
+        opacity: 0;
+        animation: scaleIn 1s ease-out forwards;
+    }
+    
+    /* ===== UTILITY ===== */
+    .reveal-text {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .reveal-text.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== SECTION 1: CINEMATIC HERO ===== -->
+<section class="impact-hero flex items-center justify-center relative" style="margin-top: -8rem; padding-top: 3rem;">
+    <div class="" style="margin-top: 15rem; margin-bottom: 7rem;">
+        <!-- Background with zoom effect -->
+        <div class="impact-hero-bg"></div>
+        
+        <!-- Animated Orbs -->
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-6 text-center text-white">
+            <!-- Animated badge -->
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md px-5 py-2.5 rounded-full text-sm font-medium border border-white/30 shadow-lg mb-8">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                </span>
+                MEASURING OUR IMPACT
+            </div>
+
+            <!-- Kinetic Typography -->
+            <h1 class="text-7xl md:text-9xl font-black text-white leading-[0.9] mb-8">
+                <span class="hero-title-word block">Our</span>
+                <span class="hero-title-word block text-orange-300">Impact</span>
+            </h1>
+
+            <p class="text-xl text-white/90 mb-12 max-w-2xl mx-auto leading-relaxed reveal-text">
+                Transforming lives, strengthening communities, and spreading hope across Nigeria and beyond.
+            </p>
+
+            <!-- Scroll Indicator -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+                <div class="w-6 h-10 border-2 border-white rounded-full flex justify-center">
+                    <div class="w-1 h-3 bg-white rounded-full mt-2 animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 2: IMPACT STATS - 3D Floating Cards ===== -->
+<section class="stats-section py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-orange-50 px-6 py-3 rounded-full inline-block mb-6">By The Numbers</span>
+            <h2 class="text-5xl md:text-6xl font-light text-gray-900 mb-4">Our Reach</h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <!-- Stat 1 -->
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-number counter" data-target="10000">0</div>
+                <div class="stat-label">People Reached</div>
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+
+            <!-- Stat 2 -->
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-number counter" data-target="250">0</div>
+                <div class="stat-label">Outreach Programs</div>
+                <div class="stat-icon">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+            </div>
+
+            <!-- Stat 3 -->
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-number counter" data-target="15">0</div>
+                <div class="stat-label">Communities Supported</div>
+                <div class="stat-icon">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+            </div>
+
+            <!-- Stat 4 -->
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-number counter" data-target="500">0</div>
+                <div class="stat-label">Volunteers Mobilized</div>
+                <div class="stat-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 3: FOCUS AREAS - Cinematic Cards ===== -->
+<section class="focus-section py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-orange-50 px-6 py-3 rounded-full inline-block mb-6">What We Do</span>
+            <h2 class="text-5xl md:text-6xl font-light text-gray-900 mb-4">Key Focus Areas</h2>
+            <p class="text-gray-500 text-lg max-w-2xl mx-auto">Our targeted interventions creating lasting change</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <!-- Focus Area 1 -->
+            <div class="focus-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="focus-image">
+                    <img src="{% static 'images/feeding_fams.jpg' %}" alt="Feeding Families">
+                    <div class="focus-overlay"></div>
+                </div>
+                <div class="focus-content">
+                    <h3 class="focus-title">Feeding Families</h3>
+                    <p class="focus-description">Providing food support to households facing extreme hardship through regular food distribution programs.</p>
+                    <div class="focus-stats">
+                        <div class="focus-stat">
+                            <div class="focus-stat-number">3,500+</div>
+                            <div class="focus-stat-label">Families Fed</div>
+                        </div>
+                        <div class="focus-stat">
+                            <div class="focus-stat-number">50k+</div>
+                            <div class="focus-stat-label">Meals Served</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Focus Area 2 -->
+            <div class="focus-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="focus-image">
+                    <img src="{% static 'images/child_support.jpg' %}" alt="Child Support">
+                    <div class="focus-overlay"></div>
+                </div>
+                <div class="focus-content">
+                    <h3 class="focus-title">Child Support</h3>
+                    <p class="focus-description">Helping children with necessities, school supplies, educational support, and loving care.</p>
+                    <div class="focus-stats">
+                        <div class="focus-stat">
+                            <div class="focus-stat-number">1,200+</div>
+                            <div class="focus-stat-label">Children Helped</div>
+                        </div>
+                        <div class="focus-stat">
+                            <div class="focus-stat-number">15+</div>
+                            <div class="focus-stat-label">Schools</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Focus Area 3 -->
+            <div class="focus-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="focus-image">
+                    <img src="{% static 'images/outreach.jpg' %}" alt="Community Outreach">
+                    <div class="focus-overlay"></div>
+                </div>
+                <div class="focus-content">
+                    <h3 class="focus-title">Community Outreach</h3>
+                    <p class="focus-description">Supporting local communities through strategic interventions and sustainable development.</p>
+                    <div class="focus-stats">
+                        <div class="focus-stat">
+                            <div class="focus-stat-number">25+</div>
+                            <div class="focus-stat-label">Communities</div>
+                        </div>
+                        <div class="focus-stat">
+                            <div class="focus-stat-number">3</div>
+                            <div class="focus-stat-label">Countries</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 4: TESTIMONIALS - Floating Glass Cards ===== -->
+<section class="testimonials-section py-32 relative overflow-hidden">
+    <!-- Background Orbs -->
+    <div class="testimonial-orb testimonial-orb-1"></div>
+    <div class="testimonial-orb testimonial-orb-2"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-white/80 backdrop-blur-sm px-6 py-3 rounded-full inline-block mb-6">Voices of Hope</span>
+            <h2 class="text-5xl md:text-6xl font-light text-gray-900 mb-4">What People Say</h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Testimonial 1 -->
+            <div class="testimonial-card" data-aos="fade-right" data-aos-delay="100">
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">
+                    Pure Vessels supported my family during a very difficult time. Their kindness gave us hope again and showed us that we're not alone in this journey.
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">M</div>
+                    <div class="testimonial-info">
+                        <h4>Mary E.</h4>
+                        <p>Lagos, Nigeria</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 2 -->
+            <div class="testimonial-card" data-aos="fade-left" data-aos-delay="200">
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">
+                    Their outreach in our community changed many lives. We are deeply grateful for the medical support and food supplies during the pandemic.
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">D</div>
+                    <div class="testimonial-info">
+                        <h4>Daniel O.</h4>
+                        <p>Abuja, Nigeria</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 3 -->
+            <div class="testimonial-card" data-aos="fade-right" data-aos-delay="300">
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">
+                    The educational support my children received changed their future. Thank you Pure Vessels for believing in our children.
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">G</div>
+                    <div class="testimonial-info">
+                        <h4>Grace A.</h4>
+                        <p>Kaduna, Nigeria</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Testimonial 4 -->
+            <div class="testimonial-card" data-aos="fade-left" data-aos-delay="400">
+                <div class="testimonial-quote">"</div>
+                <p class="testimonial-text">
+                    Volunteering with Pure Vessels opened my eyes to the power of community. Together we're making a real difference.
+                </p>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">P</div>
+                    <div class="testimonial-info">
+                        <h4>Paul K.</h4>
+                        <p>Volunteer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 5: GALLERY - Masonry Grid ===== -->
+<section class="gallery-section py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-orange-50 px-6 py-3 rounded-full inline-block mb-6">Moments That Matter</span>
+            <h2 class="text-5xl md:text-6xl font-light text-gray-900 mb-4">Impact Gallery</h2>
+            <p class="text-gray-500 text-lg max-w-2xl mx-auto">Glimpses of hope, joy, and transformation</p>
+        </div>
+
+        <div class="gallery-grid">
+            <!-- Gallery Item 1 -->
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="100">
+                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=2670&auto=format&fit=crop" alt="Community gathering">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">Community Gathering, Abuja</span>
+                </div>
+            </div>
+
+            <!-- Gallery Item 2 -->
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="200">
+                <img src="https://images.unsplash.com/photo-1509099836639-18ba1795216d?q=80&w=2670&auto=format&fit=crop" alt="Children smiling">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">Children's Day Celebration</span>
+                </div>
+            </div>
+
+            <!-- Gallery Item 3 -->
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="300">
+                <img src="{% static 'images/giving.jpg' %}" alt="Food distribution">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">Food Distribution, Kaduna</span>
+                </div>
+            </div>
+
+            <!-- Gallery Item 4 -->
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="400">
+                <img src="https://images.unsplash.com/photo-1594708767771-a7502209ff51?q=80&w=2670&auto=format&fit=crop" alt="Orphanage visit">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">Orphanage Visit, Karu</span>
+                </div>
+            </div>
+
+            <!-- Gallery Item 5 -->
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="500">
+                <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2670&auto=format&fit=crop" alt="School supplies">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">School Supplies Distribution</span>
+                </div>
+            </div>
+
+            <!-- Gallery Item 6 -->
+            <div class="gallery-item" data-aos="zoom-in" data-aos-delay="600">
+                <img src="{% static 'images/medical.jpg' %}" alt="Medical camp">
+                <div class="gallery-overlay">
+                    <span class="gallery-caption">Medical Camp, Bwari</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 6: CTA ===== -->
+<section class="impact-cta py-32">
+    <div class="cta-particles"></div>
+    
+    <div class="max-w-4xl mx-auto px-6 text-center text-white relative z-10">
+        <div class="cta-content">
+            <h2 class="text-5xl md:text-7xl font-light mb-8">Be Part of the Change</h2>
+            <p class="text-orange-100 text-xl mb-12 max-w-2xl mx-auto leading-relaxed">
+                Your support helps us reach even more families across Nigeria and beyond.
+            </p>
+            <a href="{% url 'donate' %}" 
+               class="group inline-flex items-center gap-3 bg-white text-orange-600 hover:bg-orange-50 font-bold px-12 py-6 rounded-full text-xl shadow-2xl hover:shadow-3xl transition-all hover:-translate-y-2">
+                <span>Donate Now</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Initialize AOS
+    AOS.init({
+        once: false,
+        mirror: true,
+        duration: 1000,
+        easing: 'ease-out-cubic'
+    });
+
+    // Counter animation
+    const counters = document.querySelectorAll('.counter');
+    
+    const animateCounter = (counter) => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        let count = 0;
+        const increment = target / 100;
+        
+        const updateCounter = () => {
+            count += increment;
+            if(count >= target) {
+                counter.innerText = target.toLocaleString();
+                return;
+            }
+            counter.innerText = Math.ceil(count).toLocaleString();
+            requestAnimationFrame(updateCounter);
+        };
+        
+        updateCounter();
+    };
+
+    // Intersection Observer for counters
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach(counter => observer.observe(counter));
+
+    // Reveal text animation on scroll
+    const revealTexts = document.querySelectorAll('.reveal-text');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.3 });
+
+    revealTexts.forEach(text => revealObserver.observe(text));
+});
+</script>
+{% endblock %}

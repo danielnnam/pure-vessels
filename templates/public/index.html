@@ -1,0 +1,846 @@
+{% extends "public/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    /* ===== GLOBAL MOTIONS ===== */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(1deg); }
+    }
+    @keyframes floatReverse {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(15px) rotate(-1deg); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes rotateIn {
+        from { opacity: 0; transform: rotate(-10deg) scale(0.9); }
+        to { opacity: 1; transform: rotate(0) scale(1); }
+    }
+    @keyframes shimmer {
+        0% { background-position: -1000px 0; }
+        100% { background-position: 1000px 0; }
+    }
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* ===== HERO SECTION ===== */
+    .hero-section {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: linear-gradient(165deg, #fff7ed 0%, #ffffff 40%, #fff7ed 100%);
+        margin-top: -5rem;
+        padding-top: 5rem;
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.2;
+        pointer-events: none;
+    }
+    .hero-orb-1 {
+        width: min(500px, 80vw);
+        height: min(500px, 80vw);
+        background: #f97316;
+        top: -100px;
+        left: -100px;
+        animation: float 12s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+        width: min(600px, 90vw);
+        height: min(600px, 90vw);
+        background: #fb923c;
+        bottom: -200px;
+        right: -200px;
+        animation: floatReverse 15s ease-in-out infinite;
+    }
+    .hero-orb-3 {
+        width: min(400px, 70vw);
+        height: min(400px, 70vw);
+        background: #fbbf24;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: pulseGlow 8s ease-in-out infinite;
+    }
+    .hero-title-word {
+        display: inline-block;
+        opacity: 0;
+        animation: slideInLeft 0.8s ease-out forwards;
+    }
+    .hero-title-word:nth-child(1) { animation-delay: 0.2s; }
+    .hero-title-word:nth-child(2) { animation-delay: 0.4s; }
+    .hero-title-word:nth-child(3) { animation-delay: 0.6s; }
+    .hero-image-container {
+        position: relative;
+        animation: float 8s ease-in-out infinite;
+    }
+    .hero-icon-bubble {
+        animation: float 6s ease-in-out infinite;
+    }
+    .hero-icon-bubble:nth-child(2) { animation-delay: 0.5s; }
+    .hero-icon-bubble:nth-child(3) { animation-delay: 1s; }
+    
+    /* ===== IMPACT BAR ===== */
+    .impact-bar {
+        background: linear-gradient(90deg, #f97316, #fb923c, #fbbf24);
+        position: relative;
+        overflow: hidden;
+    }
+    .impact-bar::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        animation: shimmer 3s infinite;
+        transform: skewX(-20deg);
+    }
+    
+    /* ===== MISSION SECTION ===== */
+    .mission-card {
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        animation: slideInUp 0.8s ease-out forwards;
+    }
+    .mission-card:nth-child(1) { animation-delay: 0.1s; }
+    .mission-card:nth-child(2) { animation-delay: 0.3s; }
+    .mission-card:nth-child(3) { animation-delay: 0.5s; }
+    .mission-card:nth-child(4) { animation-delay: 0.7s; }
+    .mission-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 30px 40px -15px rgba(249,115,22,0.3);
+    }
+    .mission-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(249,115,22,0.1), transparent 70%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        pointer-events: none;
+    }
+    .mission-card:hover::before {
+        opacity: 1;
+    }
+    
+    /* ===== PROGRAM CARDS ===== */
+    .program-card-modern {
+        background: white;
+        border-radius: 2rem;
+        padding: 2rem;
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(249,115,22,0.1);
+        opacity: 0;
+        animation: scaleIn 0.8s ease-out forwards;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    .program-card-modern:nth-child(1) { animation-delay: 0.1s; }
+    .program-card-modern:nth-child(2) { animation-delay: 0.2s; }
+    .program-card-modern:nth-child(3) { animation-delay: 0.3s; }
+    .program-card-modern:nth-child(4) { animation-delay: 0.4s; }
+    .program-card-modern:nth-child(5) { animation-delay: 0.5s; }
+    .program-card-modern:nth-child(6) { animation-delay: 0.6s; }
+    .program-card-modern:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 40px 60px -20px rgba(249,115,22,0.4);
+        border-color: #f97316;
+    }
+    .program-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .program-card-modern:hover .program-icon {
+        transform: scale(1.1) rotate(5deg);
+        border-radius: 50%;
+    }
+    .program-link {
+        margin-top: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #f97316;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .program-link:hover {
+        gap: 1rem;
+        color: #ea580c;
+    }
+    
+    /* ===== IMPACT STORIES ===== */
+    .impact-stories-section {
+        background: linear-gradient(135deg, #f97316 0%, #fb923c 50%, #fbbf24 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .story-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.2;
+        pointer-events: none;
+    }
+    .story-orb-1 {
+        width: 400px;
+        height: 400px;
+        background: white;
+        top: -200px;
+        left: -200px;
+        animation: float 10s ease-in-out infinite;
+    }
+    .story-orb-2 {
+        width: 500px;
+        height: 500px;
+        background: white;
+        bottom: -250px;
+        right: -250px;
+        animation: floatReverse 12s ease-in-out infinite;
+    }
+    .story-card-modern {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.2);
+        border-radius: 2rem;
+        padding: 2rem;
+        transition: all 0.4s ease;
+        color: white;
+        opacity: 0;
+        animation: slideInUp 0.8s ease-out forwards;
+    }
+    .story-card-modern:nth-child(1) { animation-delay: 0.2s; }
+    .story-card-modern:nth-child(2) { animation-delay: 0.4s; }
+    .story-card-modern:hover {
+        transform: translateY(-10px) scale(1.02);
+        background: rgba(255, 255, 255, 0.2);
+        border-color: white;
+        box-shadow: 0 30px 40px -15px rgba(0,0,0,0.3);
+    }
+    .story-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        border: 3px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: bold;
+        color: white;
+    }
+    
+    /* ===== GET INVOLVED CARDS ===== */
+    .involve-card {
+        background: white;
+        border-radius: 2rem;
+        padding: 2rem;
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        border: 1px solid rgba(249,115,22,0.1);
+        text-align: center;
+        opacity: 0;
+        animation: rotateIn 0.8s ease-out forwards;
+        height: 100%;
+    }
+    .involve-card:nth-child(1) { animation-delay: 0.1s; }
+    .involve-card:nth-child(2) { animation-delay: 0.3s; }
+    .involve-card:nth-child(3) { animation-delay: 0.5s; }
+    .involve-card:hover {
+        transform: translateY(-15px) scale(1.05);
+        box-shadow: 0 40px 60px -20px rgba(249,115,22,0.4);
+        border-color: #f97316;
+    }
+    .involve-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .involve-card:hover .involve-icon {
+        transform: scale(1.1) rotate(360deg);
+    }
+    
+    /* ===== NEWSLETTER ===== */
+    .newsletter-modern {
+        background: linear-gradient(135deg, #fff7ed, #ffffff);
+        border: 2px solid rgba(249,115,22,0.2);
+        transition: all 0.4s ease;
+    }
+    .newsletter-modern:hover {
+        border-color: #f97316;
+        box-shadow: 0 30px 40px -20px #f97316;
+    }
+    .newsletter-input-modern {
+        transition: all 0.3s ease;
+    }
+    .newsletter-input-modern:focus {
+        transform: scale(1.02);
+        box-shadow: 0 10px 20px -10px #f97316;
+    }
+    
+    /* ===== COUNTERS ===== */
+    .counter-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+    }
+    
+    /* ===== UTILITY ===== */
+    .reveal-text {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .reveal-text.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .btn-primary-modern {
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        color: white;
+        font-weight: 600;
+        padding: 1rem 2.5rem;
+        border-radius: 9999px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 10px 20px -5px rgba(249,115,22,0.3);
+    }
+    .btn-primary-modern:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 20px 30px -10px #f97316;
+    }
+    .btn-outline-modern {
+        border: 2px solid #f97316;
+        color: #f97316;
+        font-weight: 600;
+        padding: 1rem 2.5rem;
+        border-radius: 9999px;
+        transition: all 0.3s ease;
+        background: transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .btn-outline-modern:hover {
+        background: #f97316;
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px -10px #f97316;
+    }
+    .floating {
+        animation: float 6s ease-in-out infinite;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== HERO SECTION - CINEMATIC ===== -->
+<section class="hero-section relative overflow-hidden" style="margin-top: -8rem; padding-top: 6rem;">
+    <!-- Animated Orbs -->
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-16 md:py-20">
+        <div class="flex flex-col-reverse lg:flex-row items-center gap-10 lg:gap-16">
+            
+            <!-- Left Content -->
+            <div class="flex-1 text-center lg:text-left">
+                <!-- Animated Badge -->
+                <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-orange-600 text-sm font-medium border border-orange-200 shadow-lg mb-6 md:mb-8" data-aos="fade-down">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-600"></span>
+                    </span>
+                    ✨ outreach with heart
+                </div>
+
+                <!-- Kinetic Typography -->
+                <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-6">
+                    <span class="hero-title-word block">Pure vessels,</span>
+                    <span class="hero-title-word block text-orange-500">pure compassion</span>
+                </h1>
+
+                <p class="text-base sm:text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed reveal-text">
+                    Standing with the less privileged, orphans, hospital fighters because every soul matters.
+                </p>
+
+                <!-- CTA Buttons -->
+                <div class="flex flex-wrap gap-4 justify-center lg:justify-start mb-8">
+                    <a href="{% url 'contact' %}" class="btn-primary-modern">
+                        <i class="fa-solid fa-handshake-angle"></i>
+                        <span>join hands</span>
+                    </a>
+                    <a href="{% url 'donate' %}" class="btn-outline-modern">
+                        <i class="fa-solid fa-gift"></i>
+                        <span>quick gift</span>
+                    </a>
+                </div>
+
+                <!-- Live Stat Counter -->
+                <div class="flex items-center gap-3 justify-center lg:justify-start">
+                    <span class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
+                    </span>
+                    <span class="counter-number" data-target="120">0</span>
+                    <span class="text-sm text-gray-500">families supported this month</span>
+                </div>
+            </div>
+
+            <!-- Right Visual - Animated Illustration -->
+            <div class="flex-1 flex justify-center">
+                <div class="hero-image-container relative">
+                    <!-- Main Circle -->
+                    <div class="w-72 h-72 md:w-96 md:h-96 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center shadow-2xl shadow-orange-200/50">
+                        <span class="text-8xl filter drop-shadow-xl animate-pulse"><i class="bi bi-person-hearts text-orange-500"></i></span>
+                    </div>
+                    
+                    <!-- Floating Icons -->
+                    <div class="absolute -bottom-4 -right-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-orange-100 flex gap-3 hero-icon-bubble">
+                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl"><i class="bi bi-hospital text-orange-500"></i></span>
+                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl floating">🧸</span>
+                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl" style="animation-delay: 0.3s;">🥣</span>
+                    </div>
+
+                    <!-- Decorative Dots -->
+                    <div class="absolute -top-4 -left-4 w-20 h-20 bg-orange-200 rounded-full blur-2xl opacity-50 animate-pulse"></div>
+                    <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-32 h-32 bg-orange-300 rounded-full blur-3xl opacity-30 animate-pulse" style="animation-delay: 1s;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce hidden md:block">
+        <div class="w-6 h-10 border-2 border-orange-500 rounded-full flex justify-center">
+            <div class="w-1 h-3 bg-orange-500 rounded-full mt-2 animate-pulse"></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== IMPACT BAR ===== -->
+<div class="impact-bar text-white py-5 text-center px-4 relative overflow-hidden">
+    <p class="text-lg md:text-2xl font-medium flex flex-wrap items-center justify-center gap-2 relative z-10">
+        <span><i class="fa-solid fa-heart animate-pulse"></i></span>
+        every donation = meal for orphan + medicine for patient
+        <span><i class="fa-solid fa-heart animate-pulse" style="animation-delay: 0.5s;"></i></span>
+    </p>
+</div>
+
+<!-- ===== MISSION & VISION SECTION ===== -->
+<section class="py-20 bg-orange-50/30 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16" data-aos="fade-down">
+            <span class="text-orange-500 text-sm font-bold tracking-wider uppercase bg-white px-4 py-2 rounded-full inline-block mb-4">Our Purpose</span>
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">Our Mission & Vision</h2>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">We believe in a world where every person has the opportunity to thrive, not just survive.</p>
+        </div>
+
+        <div class="flex flex-col lg:flex-row items-center gap-12">
+            <!-- Left Content -->
+            <div class="lg:w-1/2" data-aos="fade-right">
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Building Bridges of Hope</h3>
+                <p class="text-base md:text-lg text-gray-600 mb-6 leading-relaxed">Founded in 2018, Pure Vessels Outreach has been at the forefront of humanitarian aid and sustainable development across 3 countries. We work with local communities to identify their most pressing needs and develop solutions that create lasting change.</p>
+                <p class="text-base md:text-lg text-gray-600 mb-8 leading-relaxed">Our approach combines emergency relief with long-term development programs, ensuring that communities not only recover from crises but also build resilience for the future.</p>
+                <a href="{% url 'about' %}" class="btn-primary-modern inline-flex">
+                    <span>Read Our Story</span>
+                    <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Right Grid -->
+            <div class="lg:w-1/2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- Mission Card -->
+                    <div class="mission-card bg-white p-6 rounded-2xl shadow-lg border border-orange-100">
+                        <div class="text-orange-500 text-3xl mb-4">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Our Mission</h4>
+                        <p class="text-gray-600 text-sm">To empower vulnerable communities through sustainable development, education, and healthcare initiatives.</p>
+                    </div>
+
+                    <!-- Vision Card -->
+                    <div class="mission-card bg-white p-6 rounded-2xl shadow-lg border border-orange-100 mt-8">
+                        <div class="text-orange-500 text-3xl mb-4">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Our Vision</h4>
+                        <p class="text-gray-600 text-sm">A world where every individual has access to basic needs, education, and opportunities to thrive.</p>
+                    </div>
+
+                    <!-- Values Card -->
+                    <div class="mission-card bg-white p-6 rounded-2xl shadow-lg border border-orange-100">
+                        <div class="text-orange-500 text-3xl mb-4">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Our Values</h4>
+                        <p class="text-gray-600 text-sm">Compassion, Integrity, Sustainability, Community Empowerment, and Transparency.</p>
+                    </div>
+
+                    <!-- Where We Work Card -->
+                    <div class="mission-card bg-white p-6 rounded-2xl shadow-lg border border-orange-100 mt-8">
+                        <div class="text-orange-500 text-3xl mb-4">
+                            <i class="fas fa-globe-africa"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Where We Work</h4>
+                        <p class="text-gray-600 text-sm">Active in 15 countries across Africa, Asia, and Latin America with over 200 local partners.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROGRAMS SECTION ===== -->
+<section class="py-20 bg-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Section Header -->
+        <div class="text-center mb-16" data-aos="fade-down">
+            <span class="text-orange-500 text-sm font-bold tracking-wider uppercase bg-orange-50 px-4 py-2 rounded-full inline-block mb-4">What We Do</span>
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">Our Key Programs</h2>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">We address the root causes of poverty through targeted, sustainable programs.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Program Card 1 -->
+            <div class="program-card-modern">
+                <div class="program-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Education for All</h3>
+                <p class="text-gray-600 mb-6 flex-1">Building schools, training teachers, and providing scholarships to ensure every child has access to quality education.</p>
+                <a href="{% url 'programs' %}" class="program-link">
+                    Learn More <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Program Card 2 -->
+            <div class="program-card-modern">
+                <div class="program-icon">
+                    <i class="fas fa-hand-holding-medical"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Healthcare Access</h3>
+                <p class="text-gray-600 mb-6 flex-1">Establishing clinics, training community health workers, and providing essential medicines to remote areas.</p>
+                <a href="{% url 'programs' %}" class="program-link">
+                    Learn More <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Program Card 3 -->
+            <div class="program-card-modern">
+                <div class="program-icon">
+                    <i class="fas fa-droplet"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Clean Water & Sanitation</h3>
+                <p class="text-gray-600 mb-6 flex-1">Building wells, water purification systems, and promoting hygiene practices to prevent waterborne diseases.</p>
+                <a href="{% url 'programs' %}" class="program-link">
+                    Learn More <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Program Card 4 -->
+            <div class="program-card-modern">
+                <div class="program-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Sustainable Livelihoods</h3>
+                <p class="text-gray-600 mb-6 flex-1">Training in sustainable farming, microfinance support, and entrepreneurship development to build economic resilience.</p>
+                <a href="{% url 'programs' %}" class="program-link">
+                    Learn More <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Program Card 5 -->
+            <div class="program-card-modern">
+                <div class="program-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Shelter & Housing</h3>
+                <p class="text-gray-600 mb-6 flex-1">Building safe, affordable housing for displaced families and communities affected by natural disasters.</p>
+                <a href="{% url 'programs' %}" class="program-link">
+                    Learn More <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Program Card 6 -->
+            <div class="program-card-modern">
+                <div class="program-icon">
+                    <i class="fas fa-venus"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Women Empowerment</h3>
+                <p class="text-gray-600 mb-6 flex-1">Providing education, vocational training, and leadership opportunities to women and girls in marginalized communities.</p>
+                <a href="{% url 'programs' %}" class="program-link">
+                    Learn More <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center mt-12">
+            <a href="{% url 'programs' %}" class="btn-primary-modern">
+                <span>View All Programs</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== IMPACT STORIES SECTION ===== -->
+<section class="impact-stories-section py-20 relative overflow-hidden">
+    <div class="story-orb story-orb-1"></div>
+    <div class="story-orb story-orb-2"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-16" data-aos="fade-down">
+            <span class="text-white text-sm font-bold tracking-wider uppercase bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full inline-block mb-4">Real Lives</span>
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">Impact Stories</h2>
+            <p class="text-lg md:text-xl text-white/90 max-w-3xl mx-auto">See how your support is changing lives around the world.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Story 1 -->
+            <div class="story-card-modern" data-aos="fade-right">
+                <div class="flex flex-col sm:flex-row items-start gap-6 mb-6">
+                    <div class="story-avatar">
+                        M
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold mb-1">Maria's Journey to Education</h3>
+                        <p class="text-white/80">Kenya</p>
+                    </div>
+                </div>
+                <p class="text-white/90 mb-6 leading-relaxed">Maria, a 12-year-old girl from a remote Kenyan village, is now attending school for the first time thanks to our Education for All program. With a scholarship and school supplies provided by Pure Vessels, she's now at the top of her class.</p>
+            </div>
+
+            <!-- Story 2 -->
+            <div class="story-card-modern" data-aos="fade-right">
+              <div class="flex flex-col sm:flex-row items-start gap-6 mb-6">
+                  <div class="story-avatar">
+                      B
+                  </div>
+                  <div>
+                      <h3 class="text-2xl font-bold mb-1">Blessings Orphanage Home</h3>
+                      <p class="text-white/80">Karu, Abuja · 47 children</p>
+                  </div>
+              </div>
+              <p class="text-white/90 mb-6 leading-relaxed">When we first visited Blessings Orphanage in 2018, the children were sleeping on bare floors and sharing worn-out textbooks. Today, through our regular support, they have bunk beds, a small library, and monthly nutrition programs. Little Chioma, who was just 4 then, now dreams of becoming a doctor.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== GET INVOLVED SECTION ===== -->
+<section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16" data-aos="fade-down">
+            <span class="text-orange-500 text-sm font-bold tracking-wider uppercase bg-orange-50 px-4 py-2 rounded-full inline-block mb-4">Take Action</span>
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">Get Involved</h2>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Join us in making a difference. There are many ways to support our mission.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Donate Card -->
+            <div class="involve-card">
+                <div class="involve-icon">
+                    <i class="fas fa-donate"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Donate</h3>
+                <p class="text-gray-600 mb-6">Your financial support directly funds our programs and helps us reach more communities in need.</p>
+                <a href="{% url 'donate' %}">
+                  <button class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-8 rounded-full w-full transition-all hover:-translate-y-1 shadow-lg">
+                      Donate Now
+                  </button>
+                </a>
+            </div>
+
+            <!-- Volunteer Card -->
+            <div class="involve-card">
+                <div class="involve-icon">
+                    <i class="fas fa-hands-helping"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Volunteer</h3>
+                <p class="text-gray-600 mb-6">Share your skills and time with us. We have opportunities both locally and internationally.</p>
+                <a href="{% url 'contact' %}">
+                  <button class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-8 rounded-full w-full transition-all hover:-translate-y-1 shadow-lg">
+                      Volunteer
+                  </button>
+                </a>
+            </div>
+
+            <!-- Partner Card -->
+            <div class="involve-card">
+                <div class="involve-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-4">Partner With Us</h3>
+                <p class="text-gray-600 mb-6">Businesses and organizations can partner with us to create meaningful social impact.</p>
+                <a href="{% url 'contact' %}">
+                  <button class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-8 rounded-full w-full transition-all hover:-translate-y-1 shadow-lg">
+                      Partner
+                  </button>
+                </a>
+            </div>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="newsletter-modern max-w-4xl mx-auto mt-16 p-8 md:p-12 rounded-3xl border">
+            <div class="text-center mb-8">
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Stay Connected</h3>
+                <p class="text-lg text-gray-600">Subscribe to our newsletter to receive updates on our work, impact stories, and ways to get involved.</p>
+            </div>
+            <form class="flex flex-col md:flex-row gap-4 max-w-2xl mx-auto">
+                <input type="email" 
+                       placeholder="Enter your email address" 
+                       class="newsletter-input-modern flex-1 px-6 py-4 rounded-full border-2 border-orange-200 focus:border-orange-500 focus:outline-none text-lg transition-all">
+                <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-4 rounded-full transition-all hover:-translate-y-1 shadow-lg whitespace-nowrap">
+                    Subscribe
+                </button>
+            </form>
+            <p class="text-center mt-4 text-sm text-gray-500">We respect your privacy. Unsubscribe at any time.</p>
+        </div>
+    </div>
+</section>
+
+<!-- AOS and Motion Scripts -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Initialize AOS
+    AOS.init({
+        once: false,
+        mirror: true,
+        duration: 1000,
+        easing: 'ease-out-cubic'
+    });
+
+    // Counter animation
+    const counters = document.querySelectorAll('.counter-number');
+    
+    const animateCounter = (counter) => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        let count = 0;
+        const increment = target / 100;
+        
+        const updateCounter = () => {
+            count += increment;
+            if(count >= target) {
+                counter.innerText = target + '+';
+                return;
+            }
+            counter.innerText = Math.ceil(count);
+            requestAnimationFrame(updateCounter);
+        };
+        
+        updateCounter();
+    };
+
+    // Intersection Observer for counters
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach(counter => observer.observe(counter));
+
+    // Reveal text animation
+    const revealTexts = document.querySelectorAll('.reveal-text');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.3 });
+
+    revealTexts.forEach(text => revealObserver.observe(text));
+
+    // Add active class to amount buttons
+    const amountBtns = document.querySelectorAll('.amount-btn');
+    amountBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            amountBtns.forEach(b => b.classList.remove('active', 'bg-orange-500', 'text-white'));
+            this.classList.add('active', 'bg-orange-500', 'text-white');
+        });
+    });
+
+    // Parallax effect for hero orbs
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const orbs = document.querySelectorAll('.hero-orb');
+        orbs.forEach((orb, index) => {
+            const speed = 0.1 * (index + 1);
+            orb.style.transform = `translateY(${scrolled * speed}px)`;
+        });
+    });
+});
+</script>
+{% endblock %}

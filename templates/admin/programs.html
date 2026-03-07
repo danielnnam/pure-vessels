@@ -1,0 +1,348 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Programs | Admin{% endblock %}
+<link rel="stylesheet" href="{% static '/css/admin_style.css' %}">
+
+{% block admin_content %}
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Programs</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#programModal">
+            <i class="bi bi-plus-circle"></i> New Program
+        </button>
+    </div>
+
+    <!-- METRICS -->
+    <div class="row g-4 mb-4">
+
+        <!-- Total Programs -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Total Programs</h6>
+                            <h3 class="fw-bold">{{ total_programs }}</h3>
+                            <small class="text-primary">
+                                <i class="bi bi-collection"></i> All programs
+                            </small>
+                        </div>
+                        <div class="card-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="bi bi-collection"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Active Programs</h6>
+                            <h3 class="fw-bold">{{ active_programs }}</h3>
+                            <small class="text-success">
+                                <i class="bi bi-check-circle"></i> Live
+                            </small>
+                        </div>
+                        <div class="card-icon bg-success bg-opacity-10 text-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Draft -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Draft Programs</h6>
+                            <h3 class="fw-bold">{{ draft_programs }}</h3>
+                            <small class="text-warning">
+                                <i class="bi bi-pencil"></i> Not published
+                            </small>
+                        </div>
+                        <div class="card-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="bi bi-pencil"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inactive -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card fade-in">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="text-muted mb-2">Inactive Programs</h6>
+                            <h3 class="fw-bold">{{ inactive_programs }}</h3>
+                            <small class="text-danger">
+                                <i class="bi bi-x-circle"></i> Disabled
+                            </small>
+                        </div>
+                        <div class="card-icon bg-danger bg-opacity-10 text-danger">
+                            <i class="bi bi-x-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- TABLE -->
+    <div class="data-table">
+        <div class="p-3 border-bottom d-flex justify-content-between">
+            <h5 class="fw-bold mb-0">All Programs</h5>
+            <input type="text" class="form-control form-control-sm" id="userSearch"
+                   placeholder="Search programs..." style="width:220px;">
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 text-nowrap">
+                <thead>
+                    <tr>
+                        <th>Program</th>
+                        <th>Category</th>
+                        <th>Image</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                {% for program in programs %}
+                    <tr>
+                        <td>
+                            <strong>{{ program.title }}</strong><br>
+                            <small class="text-muted">{{ program.description|truncatechars:25 }}</small>
+                        </td>
+                        <td>{{ program.category.name|default:"—" }}</td>
+                        <td>
+                            {% if program.featured_image %}
+                                <img src="{{ program.featured_image.url }}" class="border rounded-3" alt="Image" width="80" height="60" style="object-fit: cover;">
+                            {% else %}
+                                <span class="text-muted">No image</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if program.status == 'active' %}bg-success
+                                {% elif program.status == 'inactive' %}bg-secondary
+                                {% else %}bg-warning{% endif %}">
+                                {{ program.status|title }}
+                            </span>
+                        </td>
+                        <td>{{ program.created_at|date:"M d, Y" }}</td>
+                        <td class="text-end">
+
+                            <!-- EDIT -->
+                            <button class="btn btn-sm btn-light text-primary"
+                                onclick="openEditProgram(
+                                    '{{ program.id }}',
+                                    '{{ program.title|escapejs }}',
+                                    '{{ program.short_description|escapejs }}',
+                                    '{{ program.description|escapejs }}',
+                                    '{{ program.category.id|default:'-'}}',
+                                    '{{ program.status }}'
+                                )">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+
+                            <!-- DELETE -->
+                            <button class="btn btn-sm btn-light text-danger" title="Delete Program" onclick="openDeleteProgram('{{ program.id }}', '{{ program.title|escapejs }}')">
+                                <i class="bi bi-trash"></i> 
+                            </button>
+
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            No programs found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Pagination --> 
+            <div class="d-flex justify-content-between align-items-center mt-3 px-3 mb-2">
+                <!-- Left: Page info -->
+                <div>
+                    <small class="text-muted">
+                        Page {{ programs.number }} of {{ programs.paginator.num_pages }}
+                    </small>
+                </div>
+                <!-- Right: Pagination buttons -->
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-md mb-0">
+                        {% if programs.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ programs.previous_page_number }}" aria-label="Previous">&laquo;</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">&laquo;</span>
+                            </li>
+                        {% endif %}
+                        {% for num in programs.paginator.page_range %}
+                            {% if programs.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num >= programs.number|add:"-2" and num <= programs.number|add:"2" %}
+                                <!-- Show only 2 pages before and after current page -->
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% elif num == 1 or num == programs.paginator.num_pages %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% elif num == programs.number|add:"-3" or num == programs.number|add:"3" %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">…</span>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        {% if programs.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ programs.next_page_number }}" aria-label="Next">&raquo;</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">&raquo;</span>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div class="modal fade" id="programModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form method="post" enctype="multipart/form-data" class="modal-content">
+            {% csrf_token %}
+            <input type="hidden" name="action" id="program_action" value="create">
+            <input type="hidden" name="program_id" id="edit_program_id">
+
+            <div class="modal-header">
+                <h5 id="programModalTitle">New Program</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="mb-3">
+                    <label>Title</label>
+                    <input type="text" name="title" id="program_title" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label>Category</label>
+                    <select name="category" id="program_category" class="form-select">
+                        <option value="">-- Select Category --</option>
+                        {% for category in categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>Status</label>
+                    <select name="status" id="program_status" class="form-select">
+                        <option value="draft">Draft</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>Description</label>
+                    <textarea name="description" id="program_desc"
+                              class="form-control" rows="4"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label>Featured Image</label>
+                    <input type="file" name="featured_image" class="form-control">
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary">Save Program</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="popup-overlay" id="deletePopup">
+    <div class="popup-container">
+        <h4 class="fw-bold text-danger mb-3">Delete Program</h4>
+        <p>Are you sure you want to delete <strong id="deleteProgram"></strong>?</p>
+        <form method="post" id="deleteForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="program_id" id="delete_program_id">
+            <div class="d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary" onclick="closeDeleteProgram()">Cancel</button>
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openEditProgram(id, title, shortDesc, desc, categoryId, status) {
+    document.getElementById('program_action').value = 'edit';
+    document.getElementById('edit_program_id').value = id;
+
+    document.getElementById('program_title').value = title;
+    document.getElementById('program_desc').value = desc;
+    document.getElementById('program_category').value = categoryId;
+    document.getElementById('program_status').value = status;
+
+    document.getElementById('programModalTitle').innerText = 'Edit Program';
+
+    new bootstrap.Modal(document.getElementById('programModal')).show();
+}
+
+
+// Reset modal when closed
+document.getElementById('programModal').addEventListener('hidden.bs.modal', function () {
+    this.querySelector('form').reset();
+    document.getElementById('program_action').value = 'create';
+    document.getElementById('edit_program_id').value = '';
+    document.getElementById('programModalTitle').innerText = 'New Program';
+});
+
+// Open delete confirmation popup
+function openDeleteProgram(id, title) {
+    document.getElementById('delete_program_id').value = id;
+    document.getElementById('deleteProgram').innerText = title;
+    document.getElementById('deletePopup').classList.add('show');
+}
+
+// Close delete confirmation popup
+function closeDeleteProgram() {
+    document.getElementById('deletePopup').classList.remove('show');
+}
+</script>
+{% endblock %}

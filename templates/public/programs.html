@@ -1,0 +1,671 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}Programs - Pure Vessels Outreach{% endblock %}
+
+{% block body_class %}has-hero{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    /* ===== GLOBAL MOTION ===== */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(1deg); }
+    }
+    @keyframes floatReverse {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(15px) rotate(-1deg); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes rotateIn {
+        from { opacity: 0; transform: rotate(-10deg) scale(0.9); }
+        to { opacity: 1; transform: rotate(0) scale(1); }
+    }
+    
+    /* ===== SECTION 1: CINEMATIC HERO ===== */
+    .hero-section {
+        background: linear-gradient(165deg, #fff7ed 0%, #ffffff 40%, #fff7ed 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.2;
+    }
+    .hero-orb-1 {
+        width: 400px;
+        height: 400px;
+        background: #f97316;
+        top: -100px;
+        left: -100px;
+        animation: float 8s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+        width: 500px;
+        height: 500px;
+        background: #fb923c;
+        bottom: -150px;
+        right: -150px;
+        animation: floatReverse 10s ease-in-out infinite;
+    }
+    .hero-orb-3 {
+        width: 300px;
+        height: 300px;
+        background: #fbbf24;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: pulseGlow 6s ease-in-out infinite;
+    }
+    .hero-title-word {
+        display: inline-block;
+        opacity: 0;
+        animation: slideInLeft 0.6s ease-out forwards;
+    }
+    .hero-title-word:nth-child(1) { animation-delay: 0.2s; }
+    .hero-title-word:nth-child(2) { animation-delay: 0.4s; }
+    .hero-title-word:nth-child(3) { animation-delay: 0.6s; }
+    
+    /* ===== SECTION 2: PROGRAMS - 3D Floating Cards ===== */
+    .programs-section {
+        background: #ffffff;
+        position: relative;
+    }
+    .program-card {
+        background: white;
+        border-radius: 2rem;
+        overflow: hidden;
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+        transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        transform-style: preserve-3d;
+        perspective: 1000px;
+    }
+    .program-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(249,115,22,0.1) 0%, transparent 50%);
+        opacity: 0;
+        transition: opacity 0.5s ease;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .program-card:hover {
+        transform: translateY(-15px) rotateX(2deg) rotateY(2deg);
+        box-shadow: 0 40px 60px -20px rgba(249,115,22,0.4);
+    }
+    .program-card:hover::before {
+        opacity: 1;
+    }
+    .program-card .card-image {
+        transition: transform 0.7s ease;
+        transform-origin: center;
+    }
+    .program-card:hover .card-image {
+        transform: scale(1.1);
+    }
+    .program-card .card-content {
+        position: relative;
+        z-index: 2;
+        background: white;
+    }
+    .program-card:nth-child(odd) {
+        animation: float 6s ease-in-out infinite;
+    }
+    .program-card:nth-child(even) {
+        animation: floatReverse 7s ease-in-out infinite;
+    }
+    
+    /* ===== SECTION 3: IMPACT - Kinetic Typography ===== */
+    .impact-section {
+        background: #fff7ed;
+        position: relative;
+        overflow: hidden;
+    }
+    .impact-number {
+        font-size: 5rem;
+        font-weight: 800;
+        line-height: 1;
+        background: linear-gradient(135deg, #f97316 0%, #fb923c 50%, #fbbf24 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        position: relative;
+        display: inline-block;
+    }
+    .impact-number::after {
+        content: attr(data-target);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 0;
+        transform: scale(1.5);
+        transition: all 0.3s ease;
+    }
+    .impact-number:hover::after {
+        opacity: 0.3;
+        transform: scale(1.2);
+    }
+    .impact-block {
+        opacity: 0;
+        animation: scaleIn 0.8s ease-out forwards;
+    }
+    .impact-block:nth-child(1) { animation-delay: 0.2s; }
+    .impact-block:nth-child(2) { animation-delay: 0.4s; }
+    .impact-block:nth-child(3) { animation-delay: 0.6s; }
+    .impact-block:nth-child(4) { animation-delay: 0.8s; }
+    
+    /* ===== SECTION 4: STORIES - Cinematic Carousel ===== */
+    .stories-section {
+        background: #ffffff;
+        position: relative;
+    }
+    .story-card {
+        background: white;
+        border-radius: 2rem;
+        padding: 2rem;
+        box-shadow: 0 30px 50px -20px rgba(249,115,22,0.2);
+        border: 1px solid rgba(249,115,22,0.1);
+        transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    .story-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    .story-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 40px 60px -15px #f97316;
+        border-color: #f97316;
+    }
+    .story-image {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(249,115,22,0.3);
+        transition: all 0.3s ease;
+    }
+    .story-card:hover .story-image {
+        border-color: #f97316;
+        transform: scale(1.1) rotate(5deg);
+    }
+    .default-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.5rem;
+        border: 3px solid rgba(249,115,22,0.3);
+    }
+    .stories-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2rem;
+    }
+    .story-card:nth-child(odd) {
+        transform-origin: left;
+    }
+    .story-card:nth-child(even) {
+        transform-origin: right;
+    }
+    
+    /* ===== SECTION 5: HOW TO HELP - Floating Orbs ===== */
+    .help-section {
+        background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .help-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(40px);
+        opacity: 0.15;
+        z-index: 0;
+    }
+    .help-orb-1 {
+        width: 300px;
+        height: 300px;
+        background: #f97316;
+        top: -100px;
+        left: -100px;
+        animation: float 8s ease-in-out infinite;
+    }
+    .help-orb-2 {
+        width: 400px;
+        height: 400px;
+        background: #fb923c;
+        bottom: -150px;
+        right: -150px;
+        animation: floatReverse 10s ease-in-out infinite;
+    }
+    .help-card {
+        background: white;
+        border-radius: 2rem;
+        padding: 2rem;
+        box-shadow: 0 20px 40px -15px rgba(249,115,22,0.15);
+        transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+        position: relative;
+        z-index: 1;
+        border: 1px solid rgba(249,115,22,0.1);
+        opacity: 0;
+        animation: rotateIn 0.8s ease-out forwards;
+    }
+    .help-card:nth-child(1) { animation-delay: 0.2s; }
+    .help-card:nth-child(2) { animation-delay: 0.4s; }
+    .help-card:nth-child(3) { animation-delay: 0.6s; }
+    .help-card:nth-child(4) { animation-delay: 0.8s; }
+    .help-card:hover {
+        transform: translateY(-15px) scale(1.03);
+        box-shadow: 0 30px 50px -15px #f97316;
+        border-color: #f97316;
+    }
+    .help-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        transform: rotate(0deg);
+        transition: all 0.3s ease;
+    }
+    .help-card:hover .help-icon {
+        transform: rotate(10deg) scale(1.1);
+        border-radius: 50%;
+    }
+    
+    /* ===== SECTION 6: CTA - Dynamic Gradient ===== */
+    .cta-section {
+        background: linear-gradient(145deg, #f97316 0%, #fb923c 50%, #fbbf24 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .cta-particles {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 30% 50%, white 0%, transparent 50%),
+                    radial-gradient(circle at 70% 50%, white 0%, transparent 50%);
+        opacity: 0.1;
+        animation: pulseGlow 4s ease-in-out infinite;
+    }
+    .cta-content {
+        opacity: 0;
+        animation: scaleIn 1s ease-out forwards;
+        position: relative;
+        z-index: 2;
+    }
+    
+    /* ===== UTILITY ===== */
+    .reveal-text {
+        opacity: 0;
+        transform: translateY(30px);
+        transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .reveal-text.visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== SECTION 1: CINEMATIC HERO ===== -->
+<section class="hero-section min-h-screen flex items-center justify-center relative overflow-hidden" style="margin-top: -8rem; padding-top: 3rem;">
+    <!-- Animated Orbs -->
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10 py-28 md:py-36">
+        <div class="max-w-4xl mx-auto text-center">
+            <!-- Animated badge -->
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-5 py-2.5 rounded-full text-orange-600 text-sm font-medium border border-orange-200 shadow-lg mb-8 animate__animated animate__fadeInDown">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-600"></span>
+                </span>
+                2025 IMPACT PROGRAMS
+            </div>
+
+            <!-- Kinetic Typography -->
+            <h1 class="text-6xl md:text-8xl font-black text-gray-900 leading-[0.9] mb-8">
+                <span class="hero-title-word block">Our</span>
+                <span class="hero-title-word block text-orange-500">Programs</span>
+                <span class="hero-title-word block text-5xl md:text-6xl mt-4">& Campaigns</span>
+            </h1>
+
+            <p class="text-xl text-gray-600 mb-12 max-w-2xl mx-auto leading-relaxed reveal-text visible">
+                Explore our initiatives and see how your support creates lasting change across Africa.
+            </p>
+
+            <!-- Animated CTA Buttons -->
+            <div class="flex flex-wrap gap-5 justify-center">
+                <a href="#programs" 
+                   class="group bg-orange-500 hover:bg-orange-600 text-white px-10 py-5 rounded-full text-lg font-semibold shadow-2xl hover:shadow-3xl transition-all hover:-translate-y-1 inline-flex items-center gap-3">
+                    <span>Explore Programs</span>
+                    <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                </a>
+                <a href="#impact" 
+                   class="group bg-white border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white px-10 py-5 rounded-full text-lg font-semibold transition-all hover:-translate-y-1 inline-flex items-center gap-3">
+                    <span>See Impact</span>
+                    <i class="fas fa-chart-line"></i>
+                </a>
+            </div>
+
+            <!-- Floating Scroll Indicator -->
+            <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+                <div class="w-6 h-10 border-2 border-orange-500 rounded-full flex justify-center">
+                    <div class="w-1 h-3 bg-orange-500 rounded-full mt-2 animate-pulse"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 2: PROGRAMS - 3D Floating Cards ===== -->
+<section id="programs" class="programs-section py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <!-- Section Header -->
+        <div class="text-center mb-20">
+            <span class="text-orange-500 text-sm font-bold tracking-[0.3em] uppercase bg-orange-50 px-6 py-3 rounded-full inline-block mb-6">02 · Initiatives</span>
+            <h2 class="text-5xl md:text-6xl font-light text-gray-900 mb-4">Active Programs</h2>
+            <div class="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 mx-auto rounded-full"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {% for program in programs %}
+            <div class="program-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'100' }}">
+                {% if program.featured_image %}
+                <div class="h-64 overflow-hidden">
+                    <img src="{{ program.featured_image.url }}" alt="{{ program.title }}" class="w-full h-full object-cover card-image">
+                </div>
+                {% else %}
+                <div class="h-64 bg-gradient-to-br from-orange-100 to-orange-200 flex items-center justify-center">
+                    <i class="fas fa-hands-helping text-6xl text-orange-400"></i>
+                </div>
+                {% endif %}
+
+                <div class="card-content p-8">
+                    {% if program.category %}
+                    <span class="inline-block px-4 py-1.5 bg-orange-100 text-orange-600 text-xs font-semibold rounded-full mb-4">
+                        {{ program.category }}
+                    </span>
+                    {% endif %}
+
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">{{ program.title }}</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">{{ program.description|truncatewords:20 }}</p>
+
+                    {% if program.active_campaigns %}
+                    <div class="space-y-4">
+                        {% for campaign in program.active_campaigns|slice:":2" %}
+                        <div class="bg-orange-50 rounded-xl p-5 border border-orange-100">
+                            <h4 class="font-bold text-gray-800 mb-3">{{ campaign.title }}</h4>
+                            
+                            <!-- Progress Bar -->
+                            <div class="mb-3">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-semibold text-orange-500">₦{{ campaign.amount_raised|default:0 }}</span>
+                                    <span class="text-gray-500">Goal: ₦{{ campaign.target_amount }}</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-orange-500 h-2 rounded-full" style="width: {{ campaign.progress_percent|floatformat:0 }}%"></div>
+                                </div>
+                            </div>
+
+                            <button onclick="openDonateModal('{{ campaign.title }}', '{{ campaign.slug }}')" 
+                                    class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-full text-sm transition-all shadow-md hover:shadow-lg">
+                                Donate Now
+                            </button>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if program.active_campaigns|length > 2 %}
+                        <button class="text-orange-500 text-sm font-semibold hover:underline mt-3 inline-flex items-center gap-2">
+                            View all campaigns <i class="fas fa-arrow-right"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <p class="text-gray-400 text-center py-6">No active campaigns</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-3 text-center py-20">
+                <p class="text-gray-400 text-lg">No programs available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 3: IMPACT - Kinetic Typography ===== -->
+<section id="impact" class="impact-section py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="text-5xl md:text-6xl font-light text-gray-900 text-center mb-6" data-aos="fade-down">Our Impact</h2>
+        <p class="text-gray-500 text-center text-lg mb-20 max-w-2xl mx-auto" data-aos="fade-up">Measurable change, real lives transformed</p>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-10">
+            <div class="impact-block text-center">
+                <div class="impact-number counter mb-4" data-target="1500">0</div>
+                <p class="text-gray-600 font-medium">Beneficiaries</p>
+                <div class="w-12 h-0.5 bg-orange-300 mx-auto mt-3"></div>
+            </div>
+            <div class="impact-block text-center">
+                <div class="impact-number counter mb-4" data-target="25">0</div>
+                <p class="text-gray-600 font-medium">Programs</p>
+                <div class="w-12 h-0.5 bg-orange-300 mx-auto mt-3"></div>
+            </div>
+            <div class="impact-block text-center">
+                <div class="impact-number counter mb-4" data-target="80">0</div>
+                <p class="text-gray-600 font-medium">Campaigns</p>
+                <div class="w-12 h-0.5 bg-orange-300 mx-auto mt-3"></div>
+            </div>
+            <div class="impact-block text-center">
+                <div class="impact-number counter mb-4" data-target="120">0</div>
+                <p class="text-gray-600 font-medium">Volunteers</p>
+                <div class="w-12 h-0.5 bg-orange-300 mx-auto mt-3"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 4: STORIES - Cinematic Cards ===== -->
+<section class="stories-section py-32">
+    <div class="max-w-7xl mx-auto px-6">
+        <h2 class="text-5xl md:text-6xl font-light text-gray-900 text-center mb-6" data-aos="fade-down">Success Stories</h2>
+        <p class="text-gray-500 text-center text-lg mb-20 max-w-2xl mx-auto" data-aos="fade-up">Real lives touched by your support</p>
+
+        <div class="stories-grid">
+            {% for story in stories %}
+            <div class="story-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:'100' }}">
+                <div class="flex items-start gap-5 mb-6">
+                    {% if story.person_picture %}
+                    <img src="{{ story.person_picture.url }}" alt="{{ story.person_name }}" class="story-image">
+                    {% else %}
+                    <div class="default-avatar">
+                        {{ story.person_name|first|default:"S" }}
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">{{ story.person_name }}</h3>
+                        {% if story.person_location %}
+                        <p class="text-sm text-gray-500">{{ story.person_location }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="text-gray-600 leading-relaxed mb-6">{{ story.story_text|truncatewords:40 }}</p>
+                <div class="text-right">
+                    <a href="#" class="inline-flex items-center gap-2 text-orange-500 font-semibold hover:gap-3 transition-all">
+                        Read full story <i class="fas fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-2 text-center py-12">
+                <p class="text-gray-400 text-lg">No stories yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 5: HOW TO HELP - Floating Orbs ===== -->
+<section class="help-section py-32 relative">
+    <!-- Background Orbs -->
+    <div class="help-orb help-orb-1"></div>
+    <div class="help-orb help-orb-2"></div>
+
+    <div class="max-w-7xl mx-auto px-6 relative z-10">
+        <h2 class="text-5xl md:text-6xl font-light text-gray-900 text-center mb-6" data-aos="fade-down">How You Can Help</h2>
+        <p class="text-gray-500 text-center text-lg mb-20 max-w-2xl mx-auto" data-aos="fade-up">Every contribution creates ripples of change</p>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="help-card text-center">
+                <div class="help-icon mx-auto">
+                    <i class="fas fa-hand-holding-heart"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Choose a Program</h3>
+                <p class="text-gray-500 leading-relaxed">Select a program you are passionate about supporting.</p>
+            </div>
+
+            <div class="help-card text-center">
+                <div class="help-icon mx-auto">
+                    <i class="fas fa-donate"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Donate</h3>
+                <p class="text-gray-500 leading-relaxed">Make a donation securely to help fund our campaigns.</p>
+            </div>
+
+            <div class="help-card text-center">
+                <div class="help-icon mx-auto">
+                    <i class="fas fa-share-alt"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Spread the Word</h3>
+                <p class="text-gray-500 leading-relaxed">Share our programs on social media to increase awareness.</p>
+            </div>
+
+            <div class="help-card text-center">
+                <div class="help-icon mx-auto">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-3">Follow Up</h3>
+                <p class="text-gray-500 leading-relaxed">Track the progress and impact of campaigns you support.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 6: CTA - Dynamic Gradient ===== -->
+<section class="cta-section py-32">
+    <div class="cta-particles"></div>
+    
+    <div class="max-w-4xl mx-auto px-6 text-center text-white relative z-10">
+        <div class="cta-content">
+            <h2 class="text-5xl md:text-7xl font-light mb-8">Be Part of the Change</h2>
+            <p class="text-orange-100 text-xl mb-12 max-w-2xl mx-auto leading-relaxed">
+                Together we can transform lives and create lasting impact across Africa.
+            </p>
+            <a href="{% url 'contact' %}" 
+               class="group inline-flex items-center gap-3 bg-white text-orange-600 hover:bg-orange-50 font-bold px-12 py-6 rounded-full text-xl shadow-2xl hover:shadow-3xl transition-all hover:-translate-y-2">
+                <span>Contact Us</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Initialize AOS
+    AOS.init({
+        once: false,
+        mirror: true,
+        duration: 1000,
+        easing: 'ease-out-cubic'
+    });
+
+    // Counter animation
+    const counters = document.querySelectorAll('.counter');
+    
+    const animateCounter = (counter) => {
+        const target = parseInt(counter.getAttribute('data-target'));
+        let count = 0;
+        const increment = target / 100;
+        
+        const updateCounter = () => {
+            count += increment;
+            if(count >= target) {
+                counter.innerText = target;
+                return;
+            }
+            counter.innerText = Math.ceil(count);
+            requestAnimationFrame(updateCounter);
+        };
+        
+        updateCounter();
+    };
+
+    // Intersection Observer for counters
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                animateCounter(entry.target);
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    counters.forEach(counter => observer.observe(counter));
+
+    // Reveal text animation on scroll
+    const revealTexts = document.querySelectorAll('.reveal-text');
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.3 });
+
+    revealTexts.forEach(text => revealObserver.observe(text));
+});
+</script>
+{% endblock %}

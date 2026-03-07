@@ -1,0 +1,589 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}About Us - Pure Vessels Outreach {% endblock %}
+
+{% block body_class %}has-hero{% endblock %}
+
+<style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    /* Advanced motion effects */
+    .parallax-slow { transform: translateY(var(--scroll-offset, 0)); transition: transform 0.1s ease-out; }
+    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+    
+    .mask-image {
+      mask-image: linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%);
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+    }
+    
+    .float {
+      animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .float-slow {
+      animation: float 8s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+      animation: pulseGlow 3s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.6; filter: blur(20px); }
+      50% { opacity: 0.9; filter: blur(25px); }
+    }
+    
+    .rotate-slow {
+      animation: rotate 20s linear infinite;
+    }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .card-3d {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-3d:hover {
+      transform: translateY(-8px) rotateX(2deg) rotateY(2deg);
+      box-shadow: 0 30px 40px -15px rgba(249, 115, 22, 0.3);
+    }
+    
+    .image-stack-item {
+      transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .image-stack-item:hover {
+      z-index: 40;
+      transform: scale(1.05) rotate(0deg) !important;
+      filter: brightness(1.1);
+    }
+    
+    .marquee-text {
+      animation: marquee 25s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    
+    .spin-slow {
+      animation: spinSlow 40s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    
+    .typing-cursor {
+      display: inline-block;
+      width: 4px;
+      height: 1.2em;
+      background-color: #f97316;
+      margin-left: 4px;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    
+    .counter-number {
+      transition: all 0.3s ease;
+    }
+  </style>
+
+{% block content %}
+    <!-- ========== CINEMATIC ABOUT HERO ========== -->
+<section class="hero-under-nav relative bg-gradient-to-br from-orange-50 to-white overflow-hidden" style="margin-top: -5rem; padding-top: 7rem;">
+  <!-- Animated background blobs -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-40 -left-20 w-96 h-96 bg-orange-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-duration: 7s;"></div>
+    <div class="absolute bottom-40 -right-20 w-96 h-96 bg-orange-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-duration: 11s;"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-orange-100 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-spin-slow"></div>
+  </div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-24">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <!-- Left content with motion -->
+      <div data-aos="fade-right" data-aos-duration="1200">
+        <!-- Animated tag -->
+        <div class="inline-flex items-center gap-2 bg-orange-100/80 backdrop-blur-sm px-5 py-2 rounded-full text-orange-700 font-medium text-sm border border-orange-200 mb-6" data-aos="fade-down" data-aos-delay="200">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-600"></span>
+          </span>
+          🇳🇬 FOUNDED 2018 · ABUJA
+        </div>
+        
+        <h1 class="text-5xl md:text-7xl font-black text-gray-900 leading-tight mb-6">
+          <span class="block" data-aos="fade-right" data-aos-delay="300">We are</span>
+          <span class="block text-orange-500" data-aos="fade-right" data-aos-delay="400">vessels of hope</span>
+          <span class="block text-4xl md:text-5xl mt-2" data-aos="fade-right" data-aos-delay="500">across Africa</span>
+        </h1>
+        
+        <p class="text-xl text-gray-600 mb-8 max-w-xl" data-aos="fade-up" data-aos-delay="600">
+          What started as a small Abuja outreach has grown into a movement touching lives in 3+ countries  Nigeria, Ghana, Kenya, and beyond.
+        </p>
+        
+        <!-- Stats with micro-animations -->
+        <div class="flex flex-wrap gap-3 mb-10" data-aos="fade-up" data-aos-delay="700">
+          <div class="stat-card bg-white/80 backdrop-blur-sm px-6 py-4 rounded-2xl shadow-md border border-orange-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-2xl">
+              <i class="bi bi-calendar-range-fill"></i>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-orange-600">2018</div>
+              <div class="text-xs text-gray-500">birthyear</div>
+            </div>
+          </div>
+          <div class="stat-card bg-white/80 backdrop-blur-sm px-6 py-4 rounded-2xl shadow-md border border-orange-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-2xl">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-globe-europe-africa-fill" viewBox="0 0 16 16">
+                <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0m0 1a6.97 6.97 0 0 0-4.335 1.505l-.285.641a.847.847 0 0 0 1.48.816l.244-.368a.81.81 0 0 1 1.035-.275.81.81 0 0 0 .722 0l.262-.13a1 1 0 0 1 .775-.05l.984.34q.118.04.243.054c.784.093.855.377.694.801a.84.84 0 0 1-1.035.487l-.01-.003C8.273 4.663 7.747 4.5 6 4.5 4.8 4.5 3.5 5.62 3.5 7c0 3 1.935 1.89 3 3 1.146 1.194-1 4 2 4 1.75 0 3-3.5 3-4.5 0-.704 1.5-1 1-2.5-.097-.291-.396-.568-.642-.756-.173-.133-.206-.396-.051-.55a.334.334 0 0 1 .42-.043l1.085.724a.276.276 0 0 0 .348-.035c.15-.15.414-.083.488.117.16.428.445 1.046.847 1.354A7 7 0 0 0 8 1"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-orange-600">3+</div>
+              <div class="text-xs text-gray-500">countries</div>
+            </div>
+          </div>
+          <div class="stat-card bg-white/80 backdrop-blur-sm px-6 py-4 rounded-2xl shadow-md border border-orange-100 flex items-center gap-4">
+            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600 text-2xl">
+              <i class="fa-solid fa-school-flag"></i>
+            </div>
+            <div>
+              <div class="text-2xl font-black text-orange-600">15+</div>
+              <div class="text-xs text-gray-500">schools</div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Animated CTA -->
+        <a href="#" class="group inline-flex items-center gap-3 bg-orange-500 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-orange-600 transition-all shadow-xl shadow-orange-200 hover:shadow-2xl hover:-translate-y-1" data-aos="zoom-in" data-aos-delay="800">
+          <span>Explore our journey</span>
+          <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+          <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform -ml-5 opacity-0 group-hover:opacity-100"></i>
+        </a>
+      </div>
+      
+      <!-- Right side - animated image composition -->
+      <div class="relative h-[500px] lg:h-[600px]" data-aos="fade-left" data-aos-duration="1200">
+        <div class="relative w-full h-full">
+          <!-- Main floating orb -->
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-96 h-96 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 opacity-20 blur-3xl animate-pulse"></div>
+          </div>
+
+          <!-- Image stack -->
+          <div class="absolute top-20 right-10 w-72 h-80 rounded-3xl overflow-hidden shadow-2xl transform rotate-6 hover:rotate-3 transition-all duration-700 z-10 image-stack-item">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-900/70 via-transparent to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1589923188900-85dae523342b?q=80&w=2670&auto=format&fit=crop" alt="Abuja" class="w-full h-full object-cover">
+            <div class="absolute bottom-4 left-4 z-20 text-white font-bold">
+              <div class="text-sm opacity-90">2018</div>
+              <div class="text-lg">Abuja</div>
+            </div>
+          </div>
+
+          <div class="absolute top-60 left-0 w-64 h-80 rounded-3xl overflow-hidden shadow-2xl transform -rotate-12 hover:-rotate-6 transition-all duration-700 z-20 image-stack-item float">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-900/70 via-transparent to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1594708767771-a7502209ff51?q=80&w=2670&auto=format&fit=crop" alt="Orphanage" class="w-full h-full object-cover">
+            <div class="absolute bottom-4 left-4 z-20 text-white font-bold">
+              <div class="text-sm opacity-90">2018</div>
+              <div class="text-lg">47 children</div>
+            </div>
+          </div>
+
+          <div class="absolute bottom-20 right-20 w-56 h-72 rounded-3xl overflow-hidden shadow-2xl transform rotate-12 hover:rotate-6 transition-all duration-700 z-30 image-stack-item">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-900/70 via-transparent to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2670&auto=format&fit=crop" alt="School" class="w-full h-full object-cover">
+            <div class="absolute bottom-4 left-4 z-20 text-white font-bold">
+              <div class="text-sm opacity-90">Today</div>
+              <div class="text-lg">15+ schools</div>
+            </div>
+          </div>
+          
+          <!-- Floating country tags -->
+          <div class="absolute -bottom-4 -right-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-orange-100 flex gap-2 z-20" data-aos="fade-up" data-aos-delay="900">
+            <span class="px-4 py-2 bg-orange-200 rounded-full text-sm font-medium text-orange-800">🇳🇬 Nigeria</span>
+            <span class="px-4 py-2 bg-orange-200 rounded-full text-sm font-medium text-orange-800">🇬🇭 Ghana</span>
+            <span class="px-4 py-2 bg-orange-200 rounded-full text-sm font-medium text-orange-800">🇰🇪 Kenya</span>
+          </div>
+          
+          <!-- Decorative elements -->
+          <div class="absolute top-10 left-10 w-20 h-20 bg-orange-300 rounded-full opacity-20 blur-2xl animate-pulse"></div>
+          <div class="absolute bottom-20 right-20 w-32 h-32 bg-orange-400 rounded-full opacity-20 blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CINEMATIC STORY SECTION (your advanced design) ===== -->
+<section class="relative bg-white overflow-hidden py-24">
+  <!-- Dynamic background elements -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-20 -left-20 w-96 h-96 bg-orange-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-duration: 8s;"></div>
+    <div class="absolute bottom-20 -right-20 w-96 h-96 bg-orange-300 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" style="animation-duration: 12s;"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-orange-100 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-spin-slow"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 relative z-10">
+    <!-- Section header with motion -->
+    <div class="text-center mb-20" data-aos="fade-down" data-aos-duration="1000">
+      <div class="inline-flex items-center gap-3 bg-orange-100/80 backdrop-blur-sm px-6 py-2 rounded-full text-orange-600 font-medium text-sm border border-orange-200 shadow-lg mb-6">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-600"></span>
+        </span>
+        LIVING LEGACY · EST. 2018
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-600"></span>
+        </span>
+      </div>
+      <h2 class="text-5xl md:text-7xl font-black text-gray-900 tracking-tight mb-6">
+        <span class="block" data-aos="fade-right" data-aos-delay="200">From one room,</span>
+        <span class="block text-orange-500" data-aos="fade-left" data-aos-delay="400">a thousand vessels</span>
+      </h2>
+      <div class="w-24 h-1 bg-gradient-to-r from-orange-400 to-orange-600 mx-auto rounded-full" data-aos="zoom-in" data-aos-delay="600"></div>
+    </div>
+
+    <!-- Split screen layout -->
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+      <!-- LEFT: Text content -->
+      <div class="space-y-8" data-aos="fade-right" data-aos-duration="1200">
+        <div class="flex items-center gap-4 group">
+          <div class="relative">
+            <div class="w-16 h-16 bg-orange-500 rounded-2xl rotate-45 group-hover:rotate-0 transition-transform duration-700 ease-out"></div>
+            <span class="absolute inset-0 flex items-center justify-center text-white font-black text-xl rotate-[-45deg] group-hover:rotate-0 transition-transform duration-700">2018</span>
+          </div>
+          <div class="h-0.5 flex-1 bg-gradient-to-r from-orange-400 to-transparent"></div>
+        </div>
+        
+        <div class="space-y-6 text-gray-700 text-lg leading-relaxed">
+          <p class="text-2xl font-light text-gray-600 italic border-l-4 border-orange-400 pl-6">
+            "We didn't plan to grow  we just kept showing up."
+          </p>
+          <p class="relative">
+            <span class="absolute -left-4 top-0 text-6xl text-orange-200 font-serif">"</span>
+            <span class="relative z-10 block pl-6">In 2018, seven friends in Abuja gathered in a single room not a boardroom, but a living room. With no funding, no office, just a shared conviction that no one should face hunger alone. That first December, they reached <strong class="text-orange-600">47 children</strong> in an orphanage near Karu.</span>
+          </p>
+          <p class="relative">
+            <span class="absolute -left-4 top-0 text-6xl text-orange-200 font-serif invisible">"</span>
+            <span class="relative z-10 block pl-6">Word spread like harmattan wind. By 2020, we had touched <strong class="text-orange-600">three Nigerian states</strong> — FCT, Kaduna, Lagos — and built school-visit programs that brought books and smiles to thousands.</span>
+          </p>
+        </div>
+        
+        <!-- Stats counters -->
+        <div class="grid grid-cols-3 gap-4 py-6">
+          <div class="text-center group" data-aos="zoom-in" data-aos-delay="200">
+            <div class="text-4xl font-black text-orange-500 group-hover:scale-110 transition-transform">47</div>
+            <div class="text-xs uppercase tracking-wider text-gray-500">first children</div>
+          </div>
+          <div class="text-center group" data-aos="zoom-in" data-aos-delay="400">
+            <div class="text-4xl font-black text-orange-500 group-hover:scale-110 transition-transform">3+</div>
+            <div class="text-xs uppercase tracking-wider text-gray-500">countries</div>
+          </div>
+          <div class="text-center group" data-aos="zoom-in" data-aos-delay="600">
+            <div class="text-4xl font-black text-orange-500 group-hover:scale-110 transition-transform">15+</div>
+            <div class="text-xs uppercase tracking-wider text-gray-500">schools</div>
+          </div>
+        </div>
+        
+        <div class="pt-4">
+          <a href="#" class="inline-flex items-center gap-3 group bg-orange-500 text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-orange-600 transition-all shadow-xl shadow-orange-200 hover:shadow-2xl hover:shadow-orange-300 hover:-translate-y-1">
+            <span>Witness the journey</span>
+            <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+            <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform -ml-5 opacity-0 group-hover:opacity-100"></i>
+          </a>
+        </div>
+      </div>
+      
+      <!-- RIGHT: Image composition -->
+      <div class="relative h-[600px] lg:h-[700px]" data-aos="fade-left" data-aos-duration="1200">
+        <div class="relative w-full h-full">
+          <!-- Background image -->
+          <div class="absolute top-0 right-0 w-80 h-96 rounded-3xl overflow-hidden shadow-2xl transform rotate-3 hover:rotate-0 transition-all duration-700 z-0 group">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-900/60 to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1589923188900-85dae523342b?q=80&w=2670&auto=format&fit=crop" alt="Abuja" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+            <div class="absolute bottom-4 left-4 z-20 text-white font-bold text-lg">Abuja · 2018</div>
+          </div>
+          
+          <!-- Middle image -->
+          <div class="absolute top-32 left-0 w-72 h-96 rounded-3xl overflow-hidden shadow-2xl transform -rotate-6 hover:rotate-0 transition-all duration-700 z-10 group float">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-900/60 to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1594708767771-a7502209ff51?q=80&w=2670&auto=format&fit=crop" alt="Orphanage" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+            <div class="absolute bottom-4 left-4 z-20 text-white font-bold text-lg">47 children · 2018</div>
+          </div>
+          
+          <!-- Foreground image -->
+          <div class="absolute bottom-0 right-20 w-64 h-80 rounded-3xl overflow-hidden shadow-2xl transform rotate-12 hover:rotate-0 transition-all duration-700 z-20 group">
+            <div class="absolute inset-0 bg-gradient-to-t from-orange-900/60 to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2670&auto=format&fit=crop" alt="School" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+            <div class="absolute bottom-4 left-4 z-20 text-white font-bold text-lg">schools today</div>
+          </div>
+          
+          <!-- Glass quote card -->
+          <div class="absolute -bottom-6 left-1/2 -translate-x-1/2 w-72 glass-card rounded-2xl p-4 shadow-2xl z-30 backdrop-blur-md" data-aos="fade-up" data-aos-delay="800">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-lg">PV</div>
+              <div>
+                <p class="text-sm text-gray-600 italic">"The need kept showing us the way."</p>
+                <p class="text-xs text-orange-500 font-semibold">— Founders, 2018</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Marquee -->
+          <div class="absolute -bottom-16 left-0 w-full overflow-hidden mask-image">
+            <div class="flex gap-8 animate-marquee whitespace-nowrap">
+              <span class="text-6xl font-black text-orange-100/50">✦ 2018 ABUJA ✦ 2020 KADUNA ✦ 2022 LAGOS ✦ 2024 GHANA ✦ 2025 KENYA ✦</span>
+              <span class="text-6xl font-black text-orange-100/50">✦ 2018 ABUJA ✦ 2020 KADUNA ✦ 2022 LAGOS ✦ 2024 GHANA ✦ 2025 KENYA ✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Timeline indicator -->
+    <div class="mt-32 relative">
+      <div class="absolute left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent"></div>
+      <div class="flex justify-between pt-6">
+        <span class="text-sm font-bold text-orange-500">2018 · one room</span>
+        <span class="text-sm font-bold text-orange-400">2020 · three states</span>
+        <span class="text-sm font-bold text-orange-500">2025 · 3+ countries</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== COUNTRIES & SCHOOLS (with motion) ========== -->
+<section class="py-24 bg-orange-50/30 overflow-hidden">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16" data-aos="fade-up">
+      <span class="bg-orange-200 text-orange-800 px-4 py-1 rounded-full text-sm font-medium inline-block mb-4">WHERE WE SERVE</span>
+      <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">mainly Nigeria · <span class="text-orange-500">always expanding</span></h2>
+      <p class="text-gray-500 max-w-2xl mx-auto text-lg">From the FCT to rural schools and across borders.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Nigeria card -->
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-orange-100 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="100">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="text-5xl filter drop-shadow-lg">🇳🇬</span>
+          <span class="text-3xl font-bold text-orange-600">Nigeria</span>
+        </div>
+        <p class="text-gray-600 mb-4 text-lg">Headquarters in <strong>Abuja</strong> · active in 6 states including Kaduna, Lagos, Kano.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">🏫 12 schools</span>
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">🏥 5 hospital partners</span>
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">🧸 9 orphanages</span>
+        </div>
+      </div>
+      <!-- Ghana card -->
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-orange-100 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="200">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="text-5xl filter drop-shadow-lg">🇬🇭</span>
+          <span class="text-3xl font-bold text-orange-600">Ghana</span>
+        </div>
+        <p class="text-gray-600 mb-4 text-lg">Partner outreach in Accra and Kumasi feeding programs and medical aid.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">🏫 4 schools</span>
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">🧸 3 orphanages</span>
+        </div>
+      </div>
+      <!-- Kenya card -->
+      <div class="bg-white rounded-3xl p-8 shadow-xl border border-orange-100 hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" data-aos="fade-up" data-aos-delay="300">
+        <div class="flex items-center gap-4 mb-6">
+          <span class="text-5xl filter drop-shadow-lg">🇰🇪</span>
+          <span class="text-3xl font-bold text-orange-600">Kenya</span>
+        </div>
+        <p class="text-gray-600 mb-4 text-lg">Nairobi & Mombasa — supporting slum-area schools and hygiene drives.</p>
+        <div class="flex flex-wrap gap-2">
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">🏫 6 schools</span>
+          <span class="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-medium">⚕️ medical camps</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- School highlight -->
+    <div class="mt-16 bg-white p-8 md:p-10 rounded-3xl border border-orange-200 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl" data-aos="fade-up" data-aos-delay="400">
+      <div class="flex items-center gap-6">
+        <span class="text-7xl filter drop-shadow-lg float">🏫❤️</span>
+        <div>
+          <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-2">schools are close to our heart</h3>
+          <p class="text-gray-600 text-lg">We regularly visit 15+ schools from Abuja to rural villages with books, smiles, and mentorship.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========== MILESTONE TIMELINE (cinematic) ========== -->
+<section class="py-24 bg-white overflow-hidden">
+  <div class="max-w-6xl mx-auto px-6">
+    <h2 class="text-4xl md:text-5xl font-bold text-center text-gray-800 mb-4" data-aos="fade-down">our journey <span class="text-orange-500">in vessels</span></h2>
+    <p class="text-center text-gray-500 text-xl mb-16" data-aos="fade-up">from Abuja living room to pan‑African outreach</p>
+
+    <div class="relative flex flex-col md:flex-row justify-center gap-8 md:gap-0">
+      <!-- Timeline line -->
+      <div class="hidden md:block absolute h-1 bg-gradient-to-r from-orange-200 via-orange-400 to-orange-200 top-12 left-0 right-0 mx-12 rounded-full"></div>
+      
+      <!-- 2018 -->
+      <div class="relative flex-1 text-center px-4 group" data-aos="fade-right">
+        <div class="w-16 h-16 bg-orange-500 rounded-full text-white text-2xl font-black flex items-center justify-center mx-auto mb-4 relative z-10 shadow-xl group-hover:scale-110 transition-transform duration-300">2018</div>
+        <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100 group-hover:shadow-xl transition-all">
+          <span class="font-bold text-orange-600 text-lg">seed</span>
+          <p class="text-gray-600">first outreach in Abuja 30 families supported</p>
+        </div>
+      </div>
+      <!-- 2020 -->
+      <div class="relative flex-1 text-center px-4 group" data-aos="fade-up">
+        <div class="w-16 h-16 bg-orange-400 rounded-full text-white text-2xl font-black flex items-center justify-center mx-auto mb-4 relative z-10 shadow-xl group-hover:scale-110 transition-transform duration-300">2020</div>
+        <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100 group-hover:shadow-xl transition-all">
+          <span class="font-bold text-orange-600 text-lg">roots</span>
+          <p class="text-gray-600">spread to Lagos & Kaduna · first school visits</p>
+        </div>
+      </div>
+      <!-- 2022 -->
+      <div class="relative flex-1 text-center px-4 group" data-aos="fade-up" data-aos-delay="100">
+        <div class="w-16 h-16 bg-orange-500 rounded-full text-white text-2xl font-black flex items-center justify-center mx-auto mb-4 relative z-10 shadow-xl group-hover:scale-110 transition-transform duration-300">2022</div>
+        <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100 group-hover:shadow-xl transition-all">
+          <span class="font-bold text-orange-600 text-lg">growth</span>
+          <p class="text-gray-600">Ghana & Kenya partnerships · 8 orphanages</p>
+        </div>
+      </div>
+      <!-- 2025 -->
+      <div class="relative flex-1 text-center px-4 group" data-aos="fade-left">
+        <div class="w-16 h-16 bg-orange-400 rounded-full text-white text-2xl font-black flex items-center justify-center mx-auto mb-4 relative z-10 shadow-xl group-hover:scale-110 transition-transform duration-300">2025</div>
+        <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100 group-hover:shadow-xl transition-all">
+          <span class="font-bold text-orange-600 text-lg">today</span>
+          <p class="text-gray-600">3+ countries, 15+ schools, thousands of smiles</p>
+        </div>
+      </div>
+    </div>
+
+    
+  </div>
+</section>
+
+<!-- ========== MEET THE HEART (founder) ========== -->
+<section class="py-24 bg-orange-50 overflow-hidden">
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="bg-white p-10 md:p-16 rounded-3xl shadow-2xl border border-orange-200 flex flex-col md:flex-row gap-12 items-center" data-aos="zoom-in">
+      <div class="md:w-1/3 flex justify-center">
+        <div class="w-56 h-56 bg-gradient-to-br from-orange-200 to-orange-300 rounded-full flex items-center justify-center text-8xl border-8 border-white shadow-2xl float">
+          🤝
+        </div>
+      </div>
+      <div class="md:w-2/3 text-center md:text-left">
+        <span class="text-orange-500 font-bold text-sm tracking-widest">FROM THE FOUNDER</span>
+        <h3 class="text-3xl md:text-4xl font-black mt-2 mb-4 text-gray-800">“we just see need, <br><span class="text-orange-500">and we fill it”</span></h3>
+        <p class="text-gray-600 text-lg mb-6">Started by a small Abuja team in 2018, Pure Vessels is still run mostly by volunteers — neighbours, nurses, teachers. We don't wait for funding; we move with what we have.</p>
+        <div class="flex flex-wrap gap-4 justify-center md:justify-start">
+          <span class="bg-orange-100 px-5 py-2 rounded-full text-sm font-semibold text-orange-700 flex items-center gap-2"><span>🇳🇬</span> 100% local</span>
+          <span class="bg-orange-100 px-5 py-2 rounded-full text-sm font-semibold text-orange-700 flex items-center gap-2"><span>❤️</span> 5000+ lives</span>
+          <span class="bg-orange-100 px-5 py-2 rounded-full text-sm font-semibold text-orange-700 flex items-center gap-2"><span>📚</span> 15 schools</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CALL TO ACTION ========== -->
+<section class="py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-6 text-center">
+    <div class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-3xl p-12 md:p-20 text-white shadow-2xl shadow-orange-300 relative overflow-hidden" data-aos="fade-up">
+      <!-- Animated background -->
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-0 left-0 w-64 h-64 bg-white rounded-full blur-3xl animate-pulse"></div>
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-white rounded-full blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+      </div>
+      <h2 class="text-4xl md:text-6xl font-black mb-6 relative z-10">become a <span class="underline decoration-white/50">vessel</span> today</h2>
+      <p class="text-orange-100 max-w-2xl mx-auto text-xl mb-10 relative z-10">Volunteer with us in Abuja, sponsor a school, or donate.</p>
+      <div class="flex flex-wrap gap-5 justify-center relative z-10">
+        <a href="#" class="group bg-white text-orange-600 hover:bg-orange-50 font-black px-10 py-5 rounded-full shadow-2xl flex items-center gap-3 transition-all text-xl hover:-translate-y-1">
+          <span>🇳🇬 Abuja volunteer</span>
+          <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+        </a>
+        <a href="#" class="group bg-orange-700 hover:bg-orange-800 text-white font-black px-10 py-5 rounded-full shadow-2xl flex items-center gap-3 transition-all text-xl border border-white/30 hover:-translate-y-1">
+          <span>🌍 sponsor a school</span>
+          <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== NEWSLETTER ========== -->
+<section class="border-y border-orange-100 py-20 bg-white">
+  <div class="max-w-3xl mx-auto px-6 text-center" data-aos="fade-up">
+    <span class="text-orange-500 text-5xl mb-4 inline-block animate-bounce">📬</span>
+    <h3 class="text-3xl md:text-4xl font-black text-gray-800 mb-3">stay connected with our journey</h3>
+    <p class="text-gray-500 text-lg mb-8">stories from Abuja, Ghana, Kenya — straight to your inbox.</p>
+    <form onsubmit="event.preventDefault(); alert('❤️ Thanks! You’ll hear from Pure Vessels soon.');" class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto">
+      <input type="email" placeholder="your email" class="flex-1 px-6 py-5 border-2 border-orange-200 rounded-full focus:outline-none focus:ring-4 focus:ring-orange-300 bg-orange-50/30 text-lg" required>
+      <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-10 py-5 rounded-full transition-all shadow-xl hover:shadow-2xl hover:-translate-y-1 text-lg">
+        subscribe
+      </button>
+    </form>
+  </div>
+</section>
+
+
+
+
+<!-- AOS and motion scripts -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  // Initialize AOS
+  AOS.init({
+    once: false,
+    mirror: true,
+    duration: 1000,
+    easing: 'ease-out-cubic'
+  });
+
+  // Parallax effect
+  window.addEventListener('scroll', () => {
+    const scrolled = window.pageYOffset;
+    document.querySelectorAll('.parallax-slow').forEach(el => {
+      const speed = 0.2;
+      el.style.transform = `translateY(${scrolled * speed}px)`;
+    });
+  });
+
+  // Custom animations
+  const style = document.createElement('style');
+  style.innerHTML = `
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes spin-slow {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .animate-marquee {
+      animation: marquee 25s linear infinite;
+    }
+    .animate-spin-slow {
+      animation: spin-slow 40s linear infinite;
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+{% endblock %}

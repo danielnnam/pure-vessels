@@ -1,0 +1,799 @@
+{% extends 'public/base.html' %}
+{% load static %}
+{% block title %}Donate - Pure Vessels Outreach{% endblock %}
+
+{% block extra_css %}
+<style>
+    * { font-family: 'Inter', system-ui, sans-serif; }
+    
+    /* ===== GLOBAL MOTION ===== */
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(1deg); }
+    }
+    @keyframes floatReverse {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(15px) rotate(-1deg); }
+    }
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.1); }
+    }
+    
+    /* ===== SECTION 1: CINEMATIC HERO ===== */
+    .donate-hero {
+        background: linear-gradient(165deg, #fff7ed 0%, #ffffff 40%, #fff7ed 100%);
+        position: relative;
+        overflow: hidden;
+        min-height: 50vh;
+        display: flex;
+        align-items: center;
+    }
+    @media (max-width: 640px) {
+        .donate-hero {
+            min-height: 40vh;
+        }
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.2;
+    }
+    .hero-orb-1 {
+        width: min(400px, 80vw);
+        height: min(400px, 80vw);
+        background: #f97316;
+        top: -100px;
+        left: -100px;
+        animation: float 8s ease-in-out infinite;
+    }
+    .hero-orb-2 {
+        width: min(500px, 90vw);
+        height: min(500px, 90vw);
+        background: #fb923c;
+        bottom: -150px;
+        right: -150px;
+        animation: floatReverse 10s ease-in-out infinite;
+    }
+    
+    /* ===== SECTION 2: DONATION FORM ===== */
+    .form-section {
+        background: #ffffff;
+        position: relative;
+    }
+    .form-card {
+        background: white;
+        border-radius: 2rem;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 40px 60px -20px rgba(249,115,22,0.3);
+        border: 1px solid rgba(249,115,22,0.1);
+        transition: all 0.5s ease;
+    }
+    @media (min-width: 768px) {
+        .form-card {
+            border-radius: 3rem;
+            padding: 3rem;
+        }
+    }
+    .amount-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+    }
+    @media (min-width: 480px) {
+        .amount-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @media (min-width: 768px) {
+        .amount-grid {
+            grid-template-columns: repeat(5, 1fr);
+        }
+    }
+    .amount-btn {
+        border: 2px solid rgba(249,115,22,0.2);
+        background: white;
+        color: #4b5563;
+        font-weight: 600;
+        padding: 0.875rem 0.5rem;
+        border-radius: 9999px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        width: 100%;
+        font-size: 0.95rem;
+    }
+    @media (min-width: 768px) {
+        .amount-btn {
+            padding: 1rem 0;
+            font-size: 1rem;
+        }
+    }
+    .amount-btn:hover {
+        border-color: #f97316;
+        color: #f97316;
+        transform: translateY(-2px);
+    }
+    .amount-btn.active {
+        background: #f97316;
+        border-color: #f97316;
+        color: white;
+    }
+    .custom-amount {
+        border: 2px solid rgba(249,115,22,0.2);
+        border-radius: 9999px;
+        padding: 1rem 1.5rem;
+        width: 100%;
+        transition: all 0.3s ease;
+        font-size: 1rem;
+    }
+    .custom-amount:focus {
+        outline: none;
+        border-color: #f97316;
+        box-shadow: 0 0 0 4px rgba(249,115,22,0.1);
+    }
+    
+    /* Payment Methods - Simplified */
+    .payment-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    @media (min-width: 480px) {
+        .payment-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    .payment-method {
+        border: 2px solid rgba(249,115,22,0.2);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .payment-method:hover {
+        border-color: #f97316;
+        background: #fff7ed;
+    }
+    .payment-method.active {
+        border-color: #f97316;
+        background: #fff7ed;
+    }
+    .payment-method input[type="radio"] {
+        display: none;
+    }
+    .payment-method .checkmark {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(249,115,22,0.3);
+        border-radius: 50%;
+        display: inline-block;
+        position: relative;
+        flex-shrink: 0;
+    }
+    .payment-method.active .checkmark::after {
+        content: '';
+        width: 12px;
+        height: 12px;
+        background: #f97316;
+        border-radius: 50%;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+    
+    /* Form Input Grid */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    @media (min-width: 640px) {
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    /* ===== SECTION 3: IMPACT CARD ===== */
+    .impact-card {
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        border-radius: 2rem;
+        padding: 2rem 1.5rem;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-top: 2rem;
+    }
+    @media (min-width: 1024px) {
+        .impact-card {
+            margin-top: 0;
+        }
+    }
+    .impact-stat {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+    @media (min-width: 768px) {
+        .impact-stat {
+            font-size: 2.5rem;
+        }
+    }
+    
+    /* ===== SECTION 4: DONATION OPTIONS ===== */
+    .options-section {
+        background: #fff7ed;
+        position: relative;
+    }
+    .option-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    @media (min-width: 640px) {
+        .option-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    @media (min-width: 1024px) {
+        .option-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+    .option-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem 1.5rem;
+        box-shadow: 0 20px 30px -10px rgba(0,0,0,0.1);
+        transition: all 0.4s ease;
+        height: 100%;
+        border: 1px solid rgba(249,115,22,0.1);
+    }
+    .option-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 40px -15px rgba(249,115,22,0.3);
+        border-color: #f97316;
+    }
+    .option-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #f97316, #fb923c);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    @media (min-width: 768px) {
+        .option-icon {
+            width: 70px;
+            height: 70px;
+            font-size: 2rem;
+        }
+    }
+    
+    /* ===== SECTION 5: FAQ ===== */
+    .faq-section {
+        background: #ffffff;
+    }
+    .faq-item {
+        border-bottom: 1px solid rgba(249,115,22,0.1);
+        padding: 1.25rem 0;
+        cursor: pointer;
+    }
+    @media (min-width: 768px) {
+        .faq-item {
+            padding: 1.5rem 0;
+        }
+    }
+    
+    /* ===== UTILITY ===== */
+    .btn-primary {
+        background: #f97316;
+        color: white;
+        font-weight: 700;
+        padding: 1rem 1.5rem;
+        border-radius: 9999px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+        font-size: 1rem;
+    }
+    @media (min-width: 768px) {
+        .btn-primary {
+            padding: 1rem 2.5rem;
+            width: auto;
+            font-size: 1.125rem;
+        }
+    }
+    .btn-primary:hover {
+        background: #ea580c;
+        transform: translateY(-3px);
+        box-shadow: 0 20px 30px -10px rgba(249,115,22,0.3);
+    }
+    .btn-outline {
+        border: 2px solid white;
+        color: white;
+        font-weight: 600;
+        padding: 0.875rem 1.5rem;
+        border-radius: 9999px;
+        transition: all 0.3s ease;
+        background: transparent;
+        width: 100%;
+        text-align: center;
+        font-size: 0.95rem;
+    }
+    @media (min-width: 640px) {
+        .btn-outline {
+            width: auto;
+            padding: 0.875rem 2rem;
+        }
+    }
+    .btn-outline:hover {
+        background: white;
+        color: #f97316;
+        transform: translateY(-2px);
+    }
+    
+    .sticky-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+    
+    .container-padding {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    @media (min-width: 640px) {
+        .container-padding {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+    }
+    @media (min-width: 1024px) {
+        .container-padding {
+            padding-left: 2rem;
+            padding-right: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ===== SECTION 1: CINEMATIC HERO ===== -->
+<section class="donate-hero relative overflow-hidden" style="margin-top: -8rem; padding-top: 6rem;">
+    <!-- Animated Orbs -->
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+
+    <div class="max-w-7xl mx-auto container-padding relative z-10 py-16 md:py-20 lg:py-24">
+        <div class="max-w-3xl mx-auto text-center">
+            <!-- Animated badge -->
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full text-orange-600 text-xs sm:text-sm font-medium border border-orange-200 shadow-lg mb-6 md:mb-8">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-orange-600"></span>
+                </span>
+                GIVE HOPE · CHANGE LIVES
+            </div>
+
+            <!-- Title -->
+            <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-4 md:mb-6">
+                Make a <span class="text-orange-500">Donation</span>
+            </h1>
+
+            <p class="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+                Your generosity puts food on tables, keeps children in school, and brings hope to families across Nigeria.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 2: DONATION FORM ===== -->
+<section class="form-section py-12 md:py-16 lg:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Stack vertically on mobile, grid on large screens -->
+        <div class="flex flex-col lg:flex-row gap-8 lg:gap-12">
+            
+            <!-- Main Form - takes full width on mobile, 2/3 on desktop -->
+            <div class="w-full lg:w-2/3">
+                <div class="form-card bg-white rounded-2xl md:rounded-3xl p-5 sm:p-6 md:p-8 lg:p-10 shadow-xl border border-orange-100" data-aos="fade-right">
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 mb-5 sm:mb-6 md:mb-8">Complete Your Donation</h2>
+                    
+                    <form id="donation-form" method="post" action="">
+                        {% csrf_token %}
+                        
+                        <!-- Donation Amount -->
+                        <div class="mb-5 sm:mb-6 md:mb-8">
+                            <label class="block text-sm sm:text-base md:text-lg font-semibold text-gray-700 mb-2 sm:mb-3 md:mb-4">Select Amount (₦)</label>
+                            
+                            <!-- Amount buttons - responsive grid -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-3 mb-3">
+                                <button type="button" class="amount-btn w-full px-2 py-2 sm:py-3 text-sm sm:text-base border-2 border-orange-200 rounded-full hover:border-orange-500 transition-all" data-amount="5000">₦5,000</button>
+                                <button type="button" class="amount-btn w-full px-2 py-2 sm:py-3 text-sm sm:text-base border-2 border-orange-200 rounded-full hover:border-orange-500 transition-all" data-amount="10000">₦10,000</button>
+                                <button type="button" class="amount-btn w-full px-2 py-2 sm:py-3 text-sm sm:text-base border-2 border-orange-200 rounded-full hover:border-orange-500 transition-all" data-amount="25000">₦25,000</button>
+                                <button type="button" class="amount-btn w-full px-2 py-2 sm:py-3 text-sm sm:text-base border-2 border-orange-200 rounded-full hover:border-orange-500 transition-all" data-amount="50000">₦50,000</button>
+                                <button type="button" class="amount-btn w-full px-2 py-2 sm:py-3 text-sm sm:text-base border-2 border-orange-200 rounded-full hover:border-orange-500 transition-all col-span-2 sm:col-span-1" data-amount="100000">₦100,000</button>
+                            </div>
+                            
+                            <!-- Custom amount input -->
+                            <div class="relative w-full">
+                                <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 font-semibold">₦</span>
+                                <input type="number" 
+                                       name="amount" 
+                                       id="custom-amount"
+                                       placeholder="Custom amount"
+                                       class="custom-amount w-full pl-10 pr-4 py-3 sm:py-3.5 border-2 border-orange-200 rounded-full focus:border-orange-500 focus:outline-none text-sm sm:text-base"
+                                       min="100">
+                            </div>
+                        </div>
+
+                        <!-- Personal Information -->
+                        <div class="mb-5 sm:mb-6 md:mb-8">
+                            <label class="block text-sm sm:text-base md:text-lg font-semibold text-gray-700 mb-2 sm:mb-3 md:mb-4">Your Information</label>
+                            
+                            <!-- Responsive grid for form fields -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                                <input type="text" 
+                                       name="full_name" 
+                                       placeholder="Full Name *"
+                                       class="w-full px-4 py-3 sm:py-3.5 border-2 border-orange-200 rounded-full focus:border-orange-500 focus:outline-none text-sm sm:text-base"
+                                       required>
+                                <input type="email" 
+                                       name="email" 
+                                       placeholder="Email Address *"
+                                       class="w-full px-4 py-3 sm:py-3.5 border-2 border-orange-200 rounded-full focus:border-orange-500 focus:outline-none text-sm sm:text-base"
+                                       required>
+                                <input type="tel" 
+                                       name="phone" 
+                                       placeholder="Phone Number"
+                                       class="w-full px-4 py-3 sm:py-3.5 border-2 border-orange-200 rounded-full focus:border-orange-500 focus:outline-none text-sm sm:text-base">
+                                <input type="text" 
+                                       name="address" 
+                                       placeholder="Address"
+                                       class="w-full px-4 py-3 sm:py-3.5 border-2 border-orange-200 rounded-full focus:border-orange-500 focus:outline-none text-sm sm:text-base">
+                            </div>
+                        </div>
+
+                        <!-- Payment Method -->
+                        <div class="mb-5 sm:mb-6 md:mb-8">
+                            <label class="block text-sm sm:text-base md:text-lg font-semibold text-gray-700 mb-2 sm:mb-3 md:mb-4">Payment Method</label>
+                            
+                            <!-- Payment options - stack on mobile, side by side on tablet -->
+                            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                                <!-- Paystack -->
+                                <label class="payment-method flex-1 flex items-center gap-3 p-3 sm:p-4 border-2 border-orange-200 rounded-xl cursor-pointer hover:border-orange-500 transition-all">
+                                    <input type="radio" name="payment_method" value="paystack" class="hidden" checked>
+                                    <span class="checkmark w-5 h-5 border-2 border-orange-300 rounded-full inline-block flex-shrink-0"></span>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <img src="https://paystack.com/assets/img/logo.svg" alt="Paystack" class="h-5 sm:h-6">
+                                        <span class="text-xs sm:text-sm">Card, USSD, Bank</span>
+                                    </div>
+                                </label>
+                                
+                                <!-- Bank Transfer -->
+                                <label class="payment-method flex-1 flex items-center gap-3 p-3 sm:p-4 border-2 border-orange-200 rounded-xl cursor-pointer hover:border-orange-500 transition-all">
+                                    <input type="radio" name="payment_method" value="bank" class="hidden">
+                                    <span class="checkmark w-5 h-5 border-2 border-orange-300 rounded-full inline-block flex-shrink-0"></span>
+                                    <div class="flex-1">
+                                        <span class="font-semibold text-gray-700 text-sm sm:text-base block">Bank Transfer</span>
+                                        <span class="text-xs text-gray-500">Direct bank payment</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Bank Transfer Details - Hidden by default -->
+                        <div id="bank-details" class="mb-5 sm:mb-6 md:mb-8 p-4 sm:p-5 md:p-6 bg-orange-50 rounded-2xl border border-orange-200 hidden">
+                            <h4 class="font-bold text-gray-800 text-sm sm:text-base mb-3">Bank Transfer Details</h4>
+                            <div class="space-y-2 text-xs sm:text-sm">
+                                <p><span class="font-semibold">Bank:</span> First Bank of Nigeria</p>
+                                <p><span class="font-semibold">Account Name:</span> Pure Vessels Outreach</p>
+                                <p><span class="font-semibold">Account Number:</span> 1234567890</p>
+                                <p><span class="font-semibold">Sort Code:</span> 011234567</p>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-4">
+                                After transfer, email receipt to finance@purevessels.org
+                            </p>
+                        </div>
+
+                        <!-- Designation -->
+                        <div class="mb-5 sm:mb-6 md:mb-8">
+                            <label class="block text-sm sm:text-base md:text-lg font-semibold text-gray-700 mb-2 sm:mb-3 md:mb-4">Direct Your Donation (Optional)</label>
+                            <select name="program" class="w-full px-4 py-3 sm:py-3.5 border-2 border-orange-200 rounded-full focus:border-orange-500 focus:outline-none text-sm sm:text-base bg-white">
+                                <option value="">Where it's needed most</option>
+                                <option value="feeding">Feeding Program</option>
+                                <option value="education">Education Support</option>
+                                <option value="medical">Medical Outreach</option>
+                                <option value="orphanage">Orphanage Care</option>
+                                <option value="emergency">Emergency Relief</option>
+                            </select>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="mb-5 sm:mb-6 md:mb-8 space-y-2 sm:space-y-3">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" name="tax_receipt" id="tax_receipt" class="mt-1 w-4 h-4 text-orange-500">
+                                <label for="tax_receipt" class="text-xs sm:text-sm text-gray-600">
+                                    I would like to receive a tax receipt
+                                </label>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" name="anonymous" id="anonymous" class="mt-1 w-4 h-4 text-orange-500">
+                                <label for="anonymous" class="text-xs sm:text-sm text-gray-600">
+                                    Make this donation anonymous
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn-primary w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 sm:py-4 px-6 rounded-full text-sm sm:text-base transition-all hover:-translate-y-1 shadow-lg flex items-center justify-center gap-2">
+                            <span>Complete Donation</span>
+                            <i class="fas fa-lock text-xs"></i>
+                        </button>
+
+                        <p class="text-xs text-gray-400 text-center mt-4">
+                            🔒 Secure donation. Your information is encrypted.
+                        </p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sidebar - full width on mobile, 1/3 on desktop -->
+            <div class="w-full lg:w-1/3">
+                <div class="space-y-4 sm:space-y-6 lg:sticky lg:top-24">
+                    
+                    <!-- Impact Card -->
+                    <div class="impact-card bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-8 text-white shadow-xl" data-aos="fade-left">
+                        <h3 class="text-lg sm:text-xl md:text-2xl font-bold mb-4 sm:mb-5 md:mb-6">Your Impact</h3>
+                        
+                        <div class="space-y-3 sm:space-y-4 md:space-y-6">
+                            <div>
+                                <div class="impact-stat text-2xl sm:text-3xl md:text-4xl font-black mb-1">₦5,000</div>
+                                <p class="text-xs sm:text-sm md:text-base text-orange-100">Feeds a family of 4 for one week</p>
+                            </div>
+                            <div>
+                                <div class="impact-stat text-2xl sm:text-3xl md:text-4xl font-black mb-1">₦15,000</div>
+                                <p class="text-xs sm:text-sm md:text-base text-orange-100">School supplies for 10 children</p>
+                            </div>
+                            <div>
+                                <div class="impact-stat text-2xl sm:text-3xl md:text-4xl font-black mb-1">₦50,000</div>
+                                <p class="text-xs sm:text-sm md:text-base text-orange-100">Sponsors a child's education for a term</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 sm:mt-6 md:mt-8 pt-3 sm:pt-4 md:pt-6 border-t border-white/20">
+                            <p class="text-xs sm:text-sm text-orange-100">
+                                <i class="fas fa-heart mr-2"></i>
+                                100% goes to programs
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 border border-orange-100 shadow-lg">
+                        <h4 class="font-bold text-gray-800 text-sm sm:text-base md:text-lg mb-3 sm:mb-4">Why Donate With Us</h4>
+                        <ul class="space-y-2 sm:space-y-3">
+                            <li class="flex items-center gap-3 text-xs sm:text-sm text-gray-600">
+                                <i class="fas fa-shield-alt text-orange-500 w-4"></i>
+                                Secure & Encrypted
+                            </li>
+                            <li class="flex items-center gap-3 text-xs sm:text-sm text-gray-600">
+                                <i class="fas fa-receipt text-orange-500 w-4"></i>
+                                Tax Receipts Available
+                            </li>
+                            <li class="flex items-center gap-3 text-xs sm:text-sm text-gray-600">
+                                <i class="fas fa-heart text-orange-500 w-4"></i>
+                                100% Transparent
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+
+<!-- ===== SECTION 3: DONATION OPTIONS ===== -->
+<section class="options-section py-12 md:py-16 lg:py-20">
+    <div class="max-w-7xl mx-auto container-padding">
+        <div class="text-center mb-8 md:mb-12">
+            <span class="text-orange-500 text-xs md:text-sm font-bold tracking-wider uppercase bg-white px-4 py-2 rounded-full inline-block mb-4">WAYS TO GIVE</span>
+            <h2 class="text-2xl md:text-3xl lg:text-4xl font-light text-gray-900">More Ways to Support</h2>
+        </div>
+
+        <div class="option-grid">
+            <!-- Monthly Giving -->
+            <div class="option-card" data-aos="fade-up">
+                <div class="option-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-2">Monthly Giving</h3>
+                <p class="text-sm text-gray-600 mb-4">Sustained support that helps us plan for long-term programs.</p>
+                <a href="#" class="text-orange-500 font-semibold text-sm inline-flex items-center gap-2 hover:gap-3 transition-all">
+                    Start Monthly <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+            <!-- Corporate Sponsorship -->
+            <div class="option-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="option-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-2">Corporate</h3>
+                <p class="text-sm text-gray-600 mb-4">Partner your business with our mission for community impact.</p>
+                <a href="#" class="text-orange-500 font-semibold text-sm inline-flex items-center gap-2 hover:gap-3 transition-all">
+                    Learn More <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+            <!-- Legacy Giving -->
+            <div class="option-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="option-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-2">Legacy Giving</h3>
+                <p class="text-sm text-gray-600 mb-4">Leave a lasting impact by including us in your will.</p>
+                <a href="#" class="text-orange-500 font-semibold text-sm inline-flex items-center gap-2 hover:gap-3 transition-all">
+                    Plan Your Legacy <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+            <!-- Crypto/Stock -->
+            <div class="option-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="option-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <h3 class="text-lg md:text-xl font-bold text-gray-800 mb-2">Crypto & Stock</h3>
+                <p class="text-sm text-gray-600 mb-4">Donate cryptocurrency or appreciated stocks.</p>
+                <a href="#" class="text-orange-500 font-semibold text-sm inline-flex items-center gap-2 hover:gap-3 transition-all">
+                    Give Crypto <i class="fas fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 4: FAQ ===== -->
+<section class="faq-section py-12 md:py-16 lg:py-20">
+    <div class="max-w-3xl mx-auto container-padding">
+        <div class="text-center mb-8 md:mb-12">
+            <span class="text-orange-500 text-xs md:text-sm font-bold tracking-wider uppercase bg-orange-50 px-4 py-2 rounded-full inline-block mb-4">QUESTIONS?</span>
+            <h2 class="text-2xl md:text-3xl lg:text-4xl font-light text-gray-900">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="space-y-2">
+            <!-- FAQ 1 -->
+            <div class="faq-item">
+                <div class="faq-question flex justify-between items-center">
+                    <span class="text-sm md:text-base font-semibold">Is my donation secure?</span>
+                    <i class="fas fa-plus text-orange-500 text-sm transition-transform"></i>
+                </div>
+                <div class="faq-answer max-h-0 overflow-hidden transition-all duration-300 text-sm text-gray-600">
+                    Yes! We use Paystack, a PCI-DSS compliant payment processor. All your information is encrypted.
+                </div>
+            </div>
+
+            <!-- FAQ 2 -->
+            <div class="faq-item">
+                <div class="faq-question flex justify-between items-center">
+                    <span class="text-sm md:text-base font-semibold">Will I receive a receipt?</span>
+                    <i class="fas fa-plus text-orange-500 text-sm transition-transform"></i>
+                </div>
+                <div class="faq-answer max-h-0 overflow-hidden transition-all duration-300 text-sm text-gray-600">
+                    Yes, you'll receive an immediate email confirmation and a tax receipt if requested.
+                </div>
+            </div>
+
+            <!-- FAQ 3 -->
+            <div class="faq-item">
+                <div class="faq-question flex justify-between items-center">
+                    <span class="text-sm md:text-base font-semibold">Where does my money go?</span>
+                    <i class="fas fa-plus text-orange-500 text-sm transition-transform"></i>
+                </div>
+                <div class="faq-answer max-h-0 overflow-hidden transition-all duration-300 text-sm text-gray-600">
+                    100% of public donations go directly to our programs. Administrative costs are covered separately.
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SECTION 5: CTA ===== -->
+<section class="cta-section py-12 md:py-16 lg:py-20 bg-gradient-to-r from-orange-500 to-orange-600">
+    <div class="max-w-4xl mx-auto container-padding text-center text-white">
+        <h2 class="text-2xl md:text-3xl lg:text-4xl font-light mb-4">Other Ways to Give</h2>
+        <p class="text-sm md:text-base text-orange-100 mb-6 md:mb-8">
+            Not ready to donate online? You can also give via bank transfer or phone.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="tel:+2341234567890" class="btn-outline">
+                <i class="fas fa-phone-alt mr-2"></i> Call Us
+            </a>
+            <a href="mailto:finance@purevessels.org" class="btn-outline">
+                <i class="fas fa-envelope mr-2"></i> Email Us
+            </a>
+        </div>
+    </div>
+</section>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    AOS.init({
+        once: false,
+        duration: 800,
+        easing: 'ease-out-cubic'
+    });
+
+    // Amount button selection
+    const amountBtns = document.querySelectorAll('.amount-btn');
+    const customAmount = document.getElementById('custom-amount');
+    
+    amountBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            amountBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            customAmount.value = this.dataset.amount;
+        });
+    });
+
+    // Payment method toggle
+    const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
+    const bankDetails = document.getElementById('bank-details');
+    
+    paymentMethods.forEach(method => {
+        method.addEventListener('change', function() {
+            document.querySelectorAll('.payment-method').forEach(m => {
+                m.classList.remove('active');
+            });
+            this.closest('.payment-method').classList.add('active');
+            bankDetails.classList.toggle('hidden', this.value !== 'bank');
+        });
+    });
+
+    // FAQ accordion
+    const faqItems = document.querySelectorAll('.faq-item');
+    faqItems.forEach(item => {
+        item.addEventListener('click', function() {
+            this.classList.toggle('active');
+            const answer = this.querySelector('.faq-answer');
+            const icon = this.querySelector('.fa-plus');
+            
+            if (this.classList.contains('active')) {
+                answer.style.maxHeight = answer.scrollHeight + 'px';
+                icon.style.transform = 'rotate(45deg)';
+            } else {
+                answer.style.maxHeight = '0';
+                icon.style.transform = 'rotate(0)';
+            }
+        });
+    });
+
+    // Form validation
+    const form = document.getElementById('donation-form');
+    form.addEventListener('submit', function(e) {
+        const amount = document.getElementById('custom-amount').value;
+        if (!amount || amount < 100) {
+            e.preventDefault();
+            alert('Please enter a valid donation amount (minimum ₦100)');
+        }
+    });
+});
+</script>
+{% endblock %}
