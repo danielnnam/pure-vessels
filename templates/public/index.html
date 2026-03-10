@@ -451,24 +451,41 @@
                 </div>
             </div>
 
-            <!-- Right Visual - Animated Illustration -->
+            <!-- Right Visual - Image Illustration -->
             <div class="flex-1 flex justify-center">
                 <div class="hero-image-container relative">
-                    <!-- Main Circle -->
-                    <div class="w-72 h-72 md:w-96 md:h-96 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center shadow-2xl shadow-orange-200/50">
-                        <span class="text-8xl filter drop-shadow-xl animate-pulse"><i class="bi bi-person-hearts text-orange-500"></i></span>
+
+                    <!-- Main Circle with Image -->
+                    <div class="w-72 h-72 md:w-96 md:h-96 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center shadow-2xl shadow-orange-200/50 overflow-hidden">
+                        <img src="{% static 'images/community_help.jpg' %}" 
+                            alt="Community Support"
+                            class="w-full h-full object-cover">
                     </div>
-                    
+
                     <!-- Floating Icons -->
                     <div class="absolute -bottom-4 -right-4 bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-orange-100 flex gap-3 hero-icon-bubble">
-                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl"><i class="bi bi-hospital text-orange-500"></i></span>
-                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl floating">🧸</span>
-                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl" style="animation-delay: 0.3s;">🥣</span>
+
+                        <!-- Healthcare -->
+                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl">
+                            <i class="bi bi-heart-pulse text-orange-500"></i>
+                        </span>
+
+                        <!-- Food Support -->
+                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl floating">
+                            <i class="bi bi-basket2 text-orange-500"></i>
+                        </span>
+
+                        <!-- Family Support -->
+                        <span class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl" style="animation-delay: 0.3s;">
+                            <i class="bi bi-people text-orange-500"></i>
+                        </span>
+
                     </div>
 
                     <!-- Decorative Dots -->
                     <div class="absolute -top-4 -left-4 w-20 h-20 bg-orange-200 rounded-full blur-2xl opacity-50 animate-pulse"></div>
                     <div class="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-32 h-32 bg-orange-300 rounded-full blur-3xl opacity-30 animate-pulse" style="animation-delay: 1s;"></div>
+
                 </div>
             </div>
         </div>
@@ -498,15 +515,21 @@
         <div class="text-center mb-16" data-aos="fade-down">
             <span class="text-orange-500 text-sm font-bold tracking-wider uppercase bg-white px-4 py-2 rounded-full inline-block mb-4">Our Purpose</span>
             <h2 class="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">Our Mission & Vision</h2>
-            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">We believe in a world where every person has the opportunity to thrive, not just survive.</p>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                We envision a world where every individual and family has access to basic needs, care, and support to thrive with dignity.
+            </p>
         </div>
 
         <div class="flex flex-col lg:flex-row items-center gap-12">
             <!-- Left Content -->
             <div class="lg:w-1/2" data-aos="fade-right">
-                <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Building Bridges of Hope</h3>
-                <p class="text-base md:text-lg text-gray-600 mb-6 leading-relaxed">Founded in 2018, Pure Vessels Outreach has been at the forefront of humanitarian aid and sustainable development across 3 countries. We work with local communities to identify their most pressing needs and develop solutions that create lasting change.</p>
-                <p class="text-base md:text-lg text-gray-600 mb-8 leading-relaxed">Our approach combines emergency relief with long-term development programs, ensuring that communities not only recover from crises but also build resilience for the future.</p>
+                <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Creating Lasting Impact</h3>
+                <p class="text-base md:text-lg text-gray-600 mb-6 leading-relaxed">
+                    Founded in 2018 by Ruth Nwaeze and incorporated in 2023, PureVessel International works across Nigeria, the United Kingdom, and the United States to support vulnerable families and communities. From emergency food aid to school visits and healthcare support, we focus on programs that make a tangible difference in people's lives.
+                </p>
+                <p class="text-base md:text-lg text-gray-600 mb-8 leading-relaxed">
+                    Our approach combines immediate relief with long-term community development, ensuring families not only survive crises but also build resilience and opportunities for a better future.
+                </p>
                 <a href="{% url 'about' %}" class="btn-primary-modern inline-flex">
                     <span>Read Our Story</span>
                     <i class="fas fa-arrow-right"></i>
@@ -549,7 +572,7 @@
                             <i class="fas fa-globe-africa"></i>
                         </div>
                         <h4 class="text-xl font-bold mb-3">Where We Work</h4>
-                        <p class="text-gray-600 text-sm">Active in 15 countries across Africa, Asia, and Latin America with over 200 local partners.</p>
+                        <p class="text-gray-600 text-sm">Serving communities in Nigeria, the United Kingdom, and the United States through outreach and humanitarian support.</p>
                     </div>
                 </div>
             </div>
@@ -667,14 +690,16 @@
             <div class="story-card-modern" data-aos="fade-right">
                 <div class="flex flex-col sm:flex-row items-start gap-6 mb-6">
                     <div class="story-avatar">
-                        M
+                        J
                     </div>
                     <div>
-                        <h3 class="text-2xl font-bold mb-1">Maria's Journey to Education</h3>
-                        <p class="text-white/80">Kenya</p>
+                        <h3 class="text-2xl font-bold mb-1">James' Family Support</h3>
+                        <p class="text-white/80">United Kingdom</p>
                     </div>
                 </div>
-                <p class="text-white/90 mb-6 leading-relaxed">Maria, a 12-year-old girl from a remote Kenyan village, is now attending school for the first time thanks to our Education for All program. With a scholarship and school supplies provided by Pure Vessels, she's now at the top of her class.</p>
+                <p class="text-white/90 mb-6 leading-relaxed">
+                    James, a single father in Manchester, received emergency food supplies and financial support from PureVessel, allowing his family to stay safe and healthy during a difficult time.
+                </p>
             </div>
 
             <!-- Story 2 -->

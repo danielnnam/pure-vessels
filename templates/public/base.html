@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Pure Vessels - Empowering Communities, Changing Lives{% endblock %}</title>
 
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="{% static 'images/logo.png' %}" type="image/x-icon">
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
     <!-- Font Awesome 6 (free) for better icons -->
@@ -37,12 +40,15 @@
         <div class="max-w-7xl mx-auto bg-white/90 backdrop-blur-sm border border-orange-100 rounded-2xl md:rounded-full shadow-lg px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
             
             <!-- logo / name -->
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center text-white shadow-md">
-                    <i class="fas fa-hands-helping text-white text-sm md:text-base"></i>
+            <a href="{% url 'home' %}">
+                <div class="flex items-center gap-2">
+                <div class="w-8 h-8 md:w-9 md:h-9 rounded-full flex items-center justify-center text-white shadow-md" style="background-color: black;">
+                    <img src="{% static '/images/logo.png' %}" alt="Logo" class="w-full h-full object-contain">
                 </div>
-                <span class="font-bold text-lg md:text-xl text-gray-800 tracking-tight">Pure<span class="text-orange-500">Vessels</span></span>
-            </div>
+                    <span class="font-bold text-lg md:text-xl text-gray-800 tracking-tight">Pure<span class="text-orange-500">Vessels</span></span>
+                </div>
+            </a>
+
 
             <!-- Mobile Menu Button (hamburger) - visible only on mobile -->
             <button class="mobile-menu-btn block md:hidden w-10 h-10 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center focus:outline-none transition-all hover:bg-orange-100" aria-label="Toggle menu">
@@ -137,24 +143,18 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
                 <div>
                     <div class="flex items-center mb-6">
-                        <div class="bg-orange-600 w-10 h-10 rounded-lg flex items-center justify-center mr-3">
-                            <i class="fas fa-hands-helping text-white text-xl"></i>
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center mr-3" style="background-color: black;">
+                            <img src="{% static '/images/logo.png' %}" alt="" class="w-full h-full object-contain">
                         </div>
                         <a href="{% url 'home' %}" class="text-2xl font-bold font-heading text-white">Pure <span class="text-orange-600">Vessel</span></a>
                     </div>
-                    <p class="mb-6 opacity-80">Building bridges of hope for vulnerable communities worldwide since 2010.</p>
+                    <p class="mb-6 opacity-80">Committed to improving lives through humanitarian outreach, community support, and care for those in need.</p>
                     <div class="flex space-x-4">
-                        <a href="#" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
+                        <a href="https://facebook.com/ruth.nwaeze.9" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
                             <i class="fab fa-facebook-f"></i>
                         </a>
-                        <a href="#" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
+                        <a href="https://www.instagram.com/ruthnwaeze?igsh=dWo4Y21kbTEzZnkw" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
                             <i class="fab fa-instagram"></i>
-                        </a>
-                        <a href="#" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
-                            <i class="fab fa-linkedin-in"></i>
                         </a>
                         <a href="#" class="bg-gray-800 w-10 h-10 rounded-full flex items-center justify-center hover:text-orange-600 transition">
                             <i class="fab fa-youtube"></i>
@@ -178,15 +178,15 @@
                     <ul class="space-y-4">
                         <li class="flex items-start">
                             <i class="fas fa-map-marker-alt text-orange-600 mr-3 mt-1"></i>
-                            <span class="opacity-80">123 Hope Street, Compassion City, CC 10101</span>
+                            <span class="opacity-80">Gwagwalada, Abuja, Federal Capital Territory, Nigeria</span>
                         </li>
                         <li class="flex items-center">
                             <i class="fas fa-phone text-orange-600 mr-3"></i>
-                            <span class="opacity-80">+1 (555) 123-4567</span>
+                            <span class="opacity-80"><a href="tel:+2347036100911">+234 703 610 0911</a></span>
                         </li>
                         <li class="flex items-center">
                             <i class="fas fa-envelope text-orange-600 mr-3"></i>
-                            <span class="opacity-80">info@hopebridge.org</span>
+                            <span class="opacity-80"><a href="mailto:nwaezeruth11@gmail.com">nwaezeruth11@gmail.com</a></span>
                         </li>
                     </ul>
                 </div>
@@ -204,8 +204,9 @@
             </div>
             
             <div class="border-t border-gray-800 mt-12 pt-8 text-center opacity-70">
-                <p>&copy; 2023 PureVessel International. All rights reserved. | Registered 501(c)(3) nonprofit organization. EIN: 12-3456789</p>
+                <p>&copy; 2026 PureVessel International. All rights reserved. | A charitable organization committed to feeding the hungry, supporting families, and serving communities.</p>
             </div>
+        </div>
         </div>
     </footer>
 

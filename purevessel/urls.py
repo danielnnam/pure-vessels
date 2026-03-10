@@ -33,3 +33,7 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+handler404 = 'public.views.custom_404'
+handler500 = 'public.views.custom_500'
