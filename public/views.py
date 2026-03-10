@@ -351,3 +351,12 @@ def verify_payment(request):
         return render(request, "public/failed.html", {"error": "Donation not found"})
     except Exception as e:
         return render(request, "public/failed.html", {"error": str(e)})
+
+
+# Custom 404 page
+def custom_404(request, exception):
+    return render(request, "errors/404.html", status=404)
+
+# Custom 500 page
+def custom_500(request):
+    return render(request, "errors/500.html", status=500)
