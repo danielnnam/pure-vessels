@@ -1,0 +1,210 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Donation Detail | Admin{% endblock %}
+<link rel="stylesheet" href="{% static '/css/admin_style.css' %}">
+
+{% block admin_content %}
+<div class="container py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="{% url 'donation_list' %}" class="btn btn-light btn-sm mb-2">
+                <i class="bi bi-arrow-left"></i> Back to Donations
+            </a>
+            <h2 class="fw-bold mb-0">Donation Details</h2>
+        </div>
+        <div>
+            {% if donation.paid %}
+                <span class="badge bg-success fs-6">Paid</span>
+            {% else %}
+                <span class="badge bg-warning fs-6">Unpaid</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-8">
+            
+            <!-- Donor Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-person-circle"></i> Donor Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Full Name</label>
+                            <p class="fw-bold mb-0">{{ donation.full_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Email</label>
+                            <p class="fw-bold mb-0">{{ donation.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Phone</label>
+                            <p class="fw-bold mb-0">{{ donation.phone|default:"—" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Address</label>
+                            <p class="fw-bold mb-0">{{ donation.address|default:"—" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card"></i> Payment Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Amount</label>
+                            <p class="fw-bold fs-4 text-primary mb-0">₦{{ donation.amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Payment Method</label>
+                            <p class="mb-0">
+                                {% if donation.payment_method == 'paystack' %}
+                                    <span class="badge bg-info">Paystack</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Bank Transfer</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Reference</label>
+                            <p class="fw-bold mb-0 font-monospace">{{ donation.reference }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Status</label>
+                            <p class="mb-0">
+                                {% if donation.paid %}
+                                    <span class="badge bg-success">Paid</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Unpaid</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Program Information -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-bookmark"></i> Program Designation</h5>
+                </div>
+                <div class="card-body">
+                    {% if donation.program %}
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle"></i>
+                            This donation is designated for: <strong>{{ donation.get_program_display }}</strong>
+                        </div>
+                    {% else %}
+                        <p class="text-muted mb-0">
+                            <i class="bi bi-star"></i> General donation - to be used where most needed
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-lg-4">
+            
+            <!-- Timeline -->
+            <div class="card mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <small class="text-muted">Created</small>
+                                <p class="mb-0 fw-bold">{{ donation.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        {% if donation.paid %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <small class="text-muted">Payment Confirmed</small>
+                                <p class="mb-0 fw-bold">{{ donation.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="mailto:{{ donation.email }}" class="btn btn-outline-primary">
+                            <i class="bi bi-envelope"></i> Email Donor
+                        </a>
+                        {% if donation.phone %}
+                        <a href="tel:{{ donation.phone }}" class="btn btn-outline-success">
+                            <i class="bi bi-telephone"></i> Call Donor
+                        </a>
+                        {% endif %}
+                        <button class="btn btn-outline-secondary" onclick="window.print()">
+                            <i class="bi bi-printer"></i> Print Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+.timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+}
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 12px;
+    width: 2px;
+    height: calc(100% - 12px);
+    background: #dee2e6;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

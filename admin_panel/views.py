@@ -41,6 +41,7 @@ def is_admin(user):
 @login_required
 @user_passes_test(is_admin)
 def admin_dashboard(request):
+    from donate.models import Donation
 
     # ======================
     # USERS
@@ -71,6 +72,14 @@ def admin_dashboard(request):
     pending_transactions = Transaction.objects.filter(status='pending').count()
     failed_transactions = Transaction.objects.filter(status='failed').count()
 
+    # ======================
+    # DONATIONS
+    # ======================
+    total_donations = Donation.objects.count()
+    paid_donations = Donation.objects.filter(paid=True).count()
+    unpaid_donations = Donation.objects.filter(paid=False).count()
+    total_donation_amount = sum(d.amount for d in Donation.objects.filter(paid=True))
+
     context = {
         # Users
         "total_users": total_users,
@@ -92,6 +101,12 @@ def admin_dashboard(request):
         "successful_transactions": successful_transactions,
         "pending_transactions": pending_transactions,
         "failed_transactions": failed_transactions,
+
+        # Donations
+        "total_donations": total_donations,
+        "paid_donations": paid_donations,
+        "unpaid_donations": unpaid_donations,
+        "total_donation_amount": total_donation_amount,
     }
 
     return render(request, 'admin/admin_dashboard.html', context)
@@ -491,7 +506,9 @@ def content_delete(request, pk):
 # TRANSACTION LISTS
 # -----------------------------
 def transaction_list(request):
-    transactions = Transaction.objects.select_related('user', 'program').all()
+    from donate.models import Donation
+    
+    transactions = Transaction.objects.select_related('user', 'program').all().order_by('-created_at')
 
     # filters
     status = request.GET.get('status')
@@ -503,9 +520,26 @@ def transaction_list(request):
     success = transactions.filter(status='success').count()
     pending = transactions.filter(status='pending').count()
     failed = transactions.filter(status='failed').count()
+    
+    # Calculate total volume from successful transactions
+    total_volume = sum(t.amount for t in Transaction.objects.filter(status='success'))
+
+    # Add donation info to each transaction
+    transactions_with_donations = []
+    for txn in transactions:
+        try:
+            donation = Donation.objects.get(reference=txn.reference)
+            txn.donor_name = donation.full_name
+            txn.donor_email = donation.email
+            txn.donor_phone = donation.phone
+        except Donation.DoesNotExist:
+            txn.donor_name = txn.user.username if txn.user else "Unknown"
+            txn.donor_email = txn.user.email if txn.user else ""
+            txn.donor_phone = ""
+        transactions_with_donations.append(txn)
 
     # pagination
-    paginator = Paginator(transactions, 15)
+    paginator = Paginator(transactions_with_donations, 15)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
 
@@ -515,6 +549,7 @@ def transaction_list(request):
         'successful_transactions': success,
         'pending_transactions': pending,
         'failed_transactions': failed,
+        'total_volume': total_volume,
         'current_status': status,
     }
 
@@ -646,3 +681,78 @@ def profile_settings(request):
 def user_logout(request):
     logout(request)
     return redirect('user_login')
+
+
+
+# -----------------------------
+# DONATIONS LIST
+# -----------------------------
+@login_required
+@user_passes_test(is_admin)
+def donation_list(request):
+    from donate.models import Donation
+    
+    donations = Donation.objects.all().order_by('-created_at')
+
+    # Filters
+    status_filter = request.GET.get('status')
+    payment_method = request.GET.get('payment_method')
+    program_filter = request.GET.get('program')
+
+    if status_filter == 'paid':
+        donations = donations.filter(paid=True)
+    elif status_filter == 'unpaid':
+        donations = donations.filter(paid=False)
+
+    if payment_method:
+        donations = donations.filter(payment_method=payment_method)
+
+    if program_filter:
+        donations = donations.filter(program=program_filter)
+
+    # Metrics
+    total_donations = Donation.objects.count()
+    paid_donations = Donation.objects.filter(paid=True).count()
+    unpaid_donations = Donation.objects.filter(paid=False).count()
+    total_amount = sum(d.amount for d in Donation.objects.filter(paid=True))
+    
+    # Payment method breakdown
+    paystack_donations = Donation.objects.filter(payment_method='paystack').count()
+    bank_donations = Donation.objects.filter(payment_method='bank').count()
+
+    # Pagination
+    paginator = Paginator(donations, 15)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    context = {
+        'donations': page_obj,
+        'total_donations': total_donations,
+        'paid_donations': paid_donations,
+        'unpaid_donations': unpaid_donations,
+        'total_amount': total_amount,
+        'paystack_donations': paystack_donations,
+        'bank_donations': bank_donations,
+        'current_status': status_filter,
+        'current_payment_method': payment_method,
+        'current_program': program_filter,
+    }
+
+    return render(request, 'admin/donations_list.html', context)
+
+
+# -----------------------------
+# DONATION DETAIL
+# -----------------------------
+@login_required
+@user_passes_test(is_admin)
+def donation_detail(request, donation_id):
+    from donate.models import Donation
+    
+    donation = get_object_or_404(Donation, id=donation_id)
+    
+    context = {
+        'donation': donation,
+    }
+    
+    return render(request, 'admin/donation_detail.html', context)

@@ -140,3 +140,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+PAYSTACK_PUBLIC_KEY = "pk_test_274d6025be01bf6572e85120329fae661d06efd7"
+
+PAYSTACK_SECRET_KEY = "sk_test_5e870914c8310b678a55f390c9bc2ed39bbe5012"

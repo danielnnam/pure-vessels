@@ -25,6 +25,9 @@ urlpatterns = [
     # Transactions
     path('transactions/', views.transaction_list, name='transaction_list'),
 
+    # Donations
+    path('donations/', views.donation_list, name='donation_list'),
+    path('donations/<int:donation_id>/', views.donation_detail, name='donation_detail'),
 
     # Campaigns
     path('campaigns/', views.campaign_list, name='campaign_list'),

@@ -1,9 +1,14 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, render, redirect
 from django.http import HttpResponseRedirect
 from django.contrib import messages
 from admin_panel.models  import Program, Campaign, ImpactStory, Content, ContentCategory
 from django.db.models import Prefetch
 from django.core.paginator import Paginator
+from donate.models import Donation
+from donate.forms import DonationForm
+from django.conf import settings
+import requests
+import uuid
 
 # # Create your views here.
 
@@ -183,6 +188,166 @@ def contact(request):
 
 # Donate
 def donate(request):
-    """Donation page"""
-    return render(request, 'public/donate.html')
+    """Donation page with Paystack integration"""
+    from admin_panel.models import Campaign
+    
+    # Get campaign from URL parameter
+    campaign_slug = request.GET.get('campaign')
+    selected_campaign = None
+    if campaign_slug:
+        try:
+            selected_campaign = Campaign.objects.get(slug=campaign_slug, status='active')
+        except Campaign.DoesNotExist:
+            pass
+    
+    if request.method == "POST":
+        form = DonationForm(request.POST)
 
+        if form.is_valid():
+            donation = form.save(commit=False)
+            
+            # Link to campaign if provided
+            campaign_id = request.POST.get('campaign_id')
+            if campaign_id:
+                try:
+                    donation.campaign = Campaign.objects.get(id=campaign_id)
+                except Campaign.DoesNotExist:
+                    pass
+
+            reference = str(uuid.uuid4())
+            donation.reference = reference
+            donation.save()
+
+            # Check payment method
+            if donation.payment_method == 'paystack':
+                amount = int(donation.amount) * 100  # Paystack uses kobo
+
+                headers = {
+                    "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}",
+                    "Content-Type": "application/json"
+                }
+
+                data = {
+                    "email": donation.email,
+                    "amount": amount,
+                    "reference": reference,
+                    "callback_url": request.build_absolute_uri('/donation/verify/')
+                }
+
+                try:
+                    response = requests.post(
+                        "https://api.paystack.co/transaction/initialize",
+                        json=data,
+                        headers=headers
+                    )
+
+                    res = response.json()
+
+                    if res["status"]:
+                        return redirect(res["data"]["authorization_url"])
+                    else:
+                        # Handle Paystack error
+                        messages.error(request, f"Payment initialization failed: {res.get('message', 'Unknown error')}")
+                        return render(request, "public/failed.html", {"error": res.get("message", "Payment initialization failed")})
+                except Exception as e:
+                    messages.error(request, f"Error: {str(e)}")
+                    return render(request, "public/failed.html", {"error": str(e)})
+            
+            elif donation.payment_method == 'bank':
+                # For bank transfer, show success page with instructions
+                return render(request, "public/success.html", {"bank_transfer": True, "donation": donation})
+        else:
+            # Form validation errors
+            messages.error(request, "Please correct the errors in the form.")
+    else:
+        form = DonationForm()
+
+    return render(request, 'public/donate.html', {
+        "form": form,
+        "selected_campaign": selected_campaign
+    })
+
+
+
+# Verify Payment
+def verify_payment(request):
+    """Verify Paystack payment"""
+    from admin_panel.models import Transaction, Program
+    from django.utils import timezone
+    
+    reference = request.GET.get('reference')
+    
+    if not reference:
+        return render(request, "public/failed.html", {"error": "No reference provided"})
+
+    headers = {
+        "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"
+    }
+
+    url = f"https://api.paystack.co/transaction/verify/{reference}"
+
+    try:
+        response = requests.get(url, headers=headers)
+        res = response.json()
+
+        if res["status"] and res["data"]["status"] == "success":
+            # Update donation status
+            donation = Donation.objects.get(reference=reference)
+            donation.paid = True
+            donation.save()
+
+            # Create Transaction record for admin tracking
+            paystack_data = res["data"]
+            
+            # Get program if specified
+            program = None
+            if donation.program:
+                # Map donation program choice to actual Program
+                program_mapping = {
+                    'feeding': 'Feeding Program',
+                    'education': 'Education Support',
+                    'medical': 'Medical Outreach',
+                    'orphanage': 'Orphanage Care',
+                    'emergency': 'Emergency Relief',
+                }
+                program_title = program_mapping.get(donation.program)
+                if program_title:
+                    program = Program.objects.filter(title__icontains=program_title.split()[0]).first()
+            
+            # Create or update transaction
+            Transaction.objects.update_or_create(
+                reference=reference,
+                defaults={
+                    'gateway_reference': paystack_data.get('reference'),
+                    'amount': donation.amount,
+                    'currency': paystack_data.get('currency', 'NGN'),
+                    'status': 'success',
+                    'channel': paystack_data.get('channel'),
+                    'paid_at': timezone.now(),
+                    'is_verified': True,
+                    'program': program,
+                }
+            )
+
+            return render(request, "public/success.html", {"donation": donation})
+        else:
+            # Payment failed - update transaction
+            try:
+                donation = Donation.objects.get(reference=reference)
+                Transaction.objects.update_or_create(
+                    reference=reference,
+                    defaults={
+                        'amount': donation.amount,
+                        'status': 'failed',
+                        'is_verified': False,
+                    }
+                )
+            except:
+                pass
+            
+            return render(request, "public/failed.html", {"error": "Payment verification failed"})
+    
+    except Donation.DoesNotExist:
+        return render(request, "public/failed.html", {"error": "Donation not found"})
+    except Exception as e:
+        return render(request, "public/failed.html", {"error": str(e)})

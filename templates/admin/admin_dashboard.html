@@ -83,6 +83,55 @@
 
     </div>
 
+    <!-- ================= DONATIONS ROW ================= -->
+    <div class="row g-4 mb-4">
+        
+        <!-- Total Donations -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card p-4 border-start border-primary border-4">
+                <div class="section-title text-primary">
+                    <i class="bi bi-heart-fill"></i> Donations
+                </div>
+                <div class="metric-number text-primary">{{ total_donations }}</div>
+                <small class="text-muted">Total donations received</small>
+            </div>
+        </div>
+
+        <!-- Total Amount -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card p-4 border-start border-success border-4">
+                <div class="section-title text-success">
+                    <i class="bi bi-cash-stack"></i> Total Raised
+                </div>
+                <div class="metric-number text-success">₦{{ total_donation_amount|floatformat:2 }}</div>
+                <small class="text-muted">From paid donations</small>
+            </div>
+        </div>
+
+        <!-- Paid Donations -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card p-4 border-start border-info border-4">
+                <div class="section-title text-info">
+                    <i class="bi bi-check-circle-fill"></i> Paid
+                </div>
+                <div class="metric-number text-info">{{ paid_donations }}</div>
+                <small class="text-muted">Completed payments</small>
+            </div>
+        </div>
+
+        <!-- Unpaid Donations -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card dashboard-card p-4 border-start border-warning border-4">
+                <div class="section-title text-warning">
+                    <i class="bi bi-clock-fill"></i> Unpaid
+                </div>
+                <div class="metric-number text-warning">{{ unpaid_donations }}</div>
+                <small class="text-muted">Pending payments</small>
+            </div>
+        </div>
+
+    </div>
+
     <!-- ================= CHARTS ================= -->
     <div class="row g-4">
 

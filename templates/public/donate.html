@@ -746,24 +746,60 @@ document.addEventListener("DOMContentLoaded", function() {
     const customAmount = document.getElementById('custom-amount');
     
     amountBtns.forEach(btn => {
-        btn.addEventListener('click', function() {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
             amountBtns.forEach(b => b.classList.remove('active'));
             this.classList.add('active');
             customAmount.value = this.dataset.amount;
         });
+    });
+    
+    // Allow custom input to clear preset selection
+    customAmount.addEventListener('input', function() {
+        amountBtns.forEach(b => b.classList.remove('active'));
     });
 
     // Payment method toggle
     const paymentMethods = document.querySelectorAll('input[name="payment_method"]');
     const bankDetails = document.getElementById('bank-details');
     
+    // Initialize first payment method as active on page load
+    const checkedPayment = document.querySelector('input[name="payment_method"]:checked');
+    if (checkedPayment) {
+        checkedPayment.closest('.payment-method').classList.add('active');
+    }
+    
     paymentMethods.forEach(method => {
         method.addEventListener('change', function() {
+            // Remove active from all
             document.querySelectorAll('.payment-method').forEach(m => {
                 m.classList.remove('active');
             });
+            // Add active to selected
             this.closest('.payment-method').classList.add('active');
-            bankDetails.classList.toggle('hidden', this.value !== 'bank');
+            
+            // Show/hide bank details
+            if (this.value === 'bank') {
+                bankDetails.classList.remove('hidden');
+            } else {
+                bankDetails.classList.add('hidden');
+            }
+        });
+    });
+    
+    // Make the entire payment method card clickable
+    document.querySelectorAll('.payment-method').forEach(card => {
+        card.addEventListener('click', function(e) {
+            // Prevent double triggering if clicking the radio directly
+            if (e.target.type !== 'radio') {
+                const radio = this.querySelector('input[type="radio"]');
+                if (radio) {
+                    radio.checked = true;
+                    // Trigger change event
+                    const event = new Event('change', { bubbles: true });
+                    radio.dispatchEvent(event);
+                }
+            }
         });
     });
 
@@ -792,7 +828,21 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!amount || amount < 100) {
             e.preventDefault();
             alert('Please enter a valid donation amount (minimum ₦100)');
+            return false;
         }
+        
+        // Check if payment method is selected
+        const selectedPayment = document.querySelector('input[name="payment_method"]:checked');
+        if (!selectedPayment) {
+            e.preventDefault();
+            alert('Please select a payment method');
+            return false;
+        }
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing...';
     });
 });
 </script>

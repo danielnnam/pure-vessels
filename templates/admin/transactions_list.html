@@ -120,6 +120,7 @@
                     <tr>
                         <th>Reference</th>
                         <th>Donor</th>
+                        <th>Phone</th>
                         <th>Program</th>
                         <th>Gateway</th>
                         <th>Amount</th>
@@ -131,11 +132,18 @@
                 <tbody>
                     {% for txn in transactions %}
                     <tr>
-                        <td><strong>{{ txn.reference }}</strong></td>
-                        <td>{{ txn.user.username }}</td>
-                        <td>{{ txn.program.title|default:"—" }}</td>
-                        <td>{{ txn.gateway }}</td>
-                        <td>₦{{ txn.amount }}</td>
+                        <td><strong>{{ txn.reference|truncatechars:20 }}</strong></td>
+                        <td>{{ txn.donor_name }}</td>
+                        <td>{{ txn.donor_phone|default:"—" }}</td>
+                        <td>{{ txn.program.title|default:"General" }}</td>
+                        <td>
+                            {% if txn.channel %}
+                                <span class="badge bg-info">{{ txn.channel|title }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Paystack</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>₦{{ txn.amount|floatformat:2 }}</strong></td>
 
                         <td>
                             {% if txn.status == 'success' %}
@@ -150,16 +158,17 @@
                         <td>{{ txn.created_at|date:"M d, Y" }}</td>
 
                         <td class="text-end">
-                            <a href="{% url 'transaction_detail' txn.id %}" class="btn btn-sm btn-light text-primary">
-                                <i class="bi bi-eye"></i> View
-                            </a>
+                            <span class="badge bg-light text-dark">
+                                <i class="bi bi-check-circle"></i>
+                            </span>
                         </td>
                     </tr>
 
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
-                            No transactions yet.
+                        <td colspan="9" class="text-center py-4 text-muted">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">No transactions yet.</p>
                         </td>
                     </tr>
                     {% endfor %}
