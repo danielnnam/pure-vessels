@@ -7,6 +7,8 @@ from django.core.paginator import Paginator
 from donate.models import Donation
 from donate.forms import DonationForm
 from django.conf import settings
+from django.core.mail import send_mail
+from .models import Newsletter, ContactMessage
 import requests
 import uuid
 
@@ -181,7 +183,86 @@ def blog_detail(request, slug):
 
 # contact
 def contact(request):
-    """Contact page"""
+    """Contact page with form submission"""
+    
+    if request.method == "POST":
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        phone = request.POST.get('phone')
+        subject = request.POST.get('subject')
+        message_text = request.POST.get('message')
+        
+        # Save to database
+        contact_message = ContactMessage.objects.create(
+            name=name,
+            email=email,
+            phone=phone,
+            subject=subject,
+            message=message_text
+        )
+        
+        # Send auto-reply email to user
+        try:
+            user_subject = "Thank You for Contacting Pure Vessels Outreach"
+            user_message = f"""
+Dear {name},
+
+Thank you for reaching out to Pure Vessels Outreach!
+
+We have received your message regarding "{dict(ContactMessage.SUBJECT_CHOICES).get(subject, subject)}" and our team will review it shortly. We typically respond within 24-48 hours.
+
+Your Message:
+{message_text}
+
+In the meantime, feel free to explore our programs and see the impact we're making across Africa at www.purevessels.org
+
+Best regards,
+Pure Vessels Outreach Team
+
+---
+This is an automated message. Please do not reply to this email.
+For urgent matters, call us at +234 123 456 7890
+            """
+            
+            send_mail(
+                user_subject,
+                user_message,
+                settings.DEFAULT_FROM_EMAIL,
+                [email],
+                fail_silently=True,
+            )
+            
+            # Send notification to admin
+            admin_subject = f"New Contact Form Submission - {subject}"
+            admin_message = f"""
+New contact form submission received:
+
+Name: {name}
+Email: {email}
+Phone: {phone}
+Subject: {dict(ContactMessage.SUBJECT_CHOICES).get(subject, subject)}
+
+Message:
+{message_text}
+
+---
+Submitted at: {contact_message.created_at.strftime('%Y-%m-%d %H:%M:%S')}
+            """
+            
+            send_mail(
+                admin_subject,
+                admin_message,
+                settings.DEFAULT_FROM_EMAIL,
+                [settings.CONTACT_EMAIL],
+                fail_silently=True,
+            )
+            
+            messages.success(request, "Thank you for your message! We'll get back to you soon.")
+        except Exception as e:
+            messages.success(request, "Your message has been received! We'll get back to you soon.")
+        
+        return redirect('contact')
+    
     return render(request, 'public/contact.html')
 
 
@@ -351,3 +432,66 @@ def verify_payment(request):
         return render(request, "public/failed.html", {"error": "Donation not found"})
     except Exception as e:
         return render(request, "public/failed.html", {"error": str(e)})
+
+
+
+# Newsletter Subscription
+def newsletter_subscribe(request):
+    """Handle newsletter subscription"""
+    
+    if request.method == "POST":
+        email = request.POST.get('email')
+        
+        if email:
+            # Check if already subscribed
+            if Newsletter.objects.filter(email=email).exists():
+                messages.info(request, "You're already subscribed to our newsletter!")
+            else:
+                # Create subscription
+                Newsletter.objects.create(email=email)
+                
+                # Send confirmation email
+                try:
+                    subject = "Welcome to Pure Vessels Outreach Newsletter!"
+                    message = f"""
+Dear Subscriber,
+
+Thank you for subscribing to the Pure Vessels Outreach newsletter!
+
+You'll now receive regular updates about:
+✓ Our latest programs and campaigns
+✓ Impact stories from the field
+✓ Ways to get involved and make a difference
+✓ Upcoming events and volunteer opportunities
+
+We're excited to have you as part of our community working to transform lives across Africa.
+
+Stay connected:
+Website: www.purevessels.org
+Facebook: @purevessels
+Instagram: @purevessels
+Twitter: @purevessels
+
+Best regards,
+Pure Vessels Outreach Team
+
+---
+You're receiving this email because you subscribed to our newsletter.
+To unsubscribe, please contact us at info@purevessels.org
+                    """
+                    
+                    send_mail(
+                        subject,
+                        message,
+                        settings.DEFAULT_FROM_EMAIL,
+                        [email],
+                        fail_silently=True,
+                    )
+                    
+                    messages.success(request, "Thank you for subscribing! Check your email for confirmation.")
+                except Exception as e:
+                    messages.success(request, "Thank you for subscribing to our newsletter!")
+        else:
+            messages.error(request, "Please provide a valid email address.")
+    
+    return redirect('home')

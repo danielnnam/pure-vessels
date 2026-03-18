@@ -144,3 +144,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 PAYSTACK_PUBLIC_KEY = "pk_test_274d6025be01bf6572e85120329fae661d06efd7"
 
 PAYSTACK_SECRET_KEY = "sk_test_5e870914c8310b678a55f390c9bc2ed39bbe5012"
+
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'your-email@gmail.com'       # 👈 your Gmail address
+EMAIL_HOST_PASSWORD = 'xxxx xxxx xxxx xxxx'    # 👈 your 16-char app password
+DEFAULT_FROM_EMAIL = 'Pure Vessels Outreach <your-email@gmail.com>'
+CONTACT_EMAIL = 'your-email@gmail.com'         # 👈 email that receives messages

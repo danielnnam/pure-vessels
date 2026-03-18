@@ -753,8 +753,20 @@
                 <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-4">Stay Connected</h3>
                 <p class="text-lg text-gray-600">Subscribe to our newsletter to receive updates on our work, impact stories, and ways to get involved.</p>
             </div>
-            <form class="flex flex-col md:flex-row gap-4 max-w-2xl mx-auto">
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-4 p-4 rounded-xl {% if message.tags == 'success' %}bg-green-100 text-green-800{% elif message.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+            
+            <form method="post" action="{% url 'newsletter_subscribe' %}" class="flex flex-col md:flex-row gap-4 max-w-2xl mx-auto">
+                {% csrf_token %}
                 <input type="email" 
+                       name="email"
+                       required
                        placeholder="Enter your email address" 
                        class="newsletter-input-modern flex-1 px-6 py-4 rounded-full border-2 border-orange-200 focus:border-orange-500 focus:outline-none text-lg transition-all">
                 <button type="submit" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-8 py-4 rounded-full transition-all hover:-translate-y-1 shadow-lg whitespace-nowrap">
